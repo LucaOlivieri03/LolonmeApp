@@ -39,6 +39,8 @@ export function HomeCompetitionTabs({
   const baseId = useId();
   const panelId = `${baseId}-panel`;
 
+  const activeSeasonYear = seasons.find((s) => s.id === activeSeasonId)?.year;
+
   const hasCupStarted = cupTies.some(
     (tie) =>
       tie.round !== "lolonmebol" &&
@@ -142,6 +144,7 @@ export function HomeCompetitionTabs({
           <StandingsTable
             result={annualStandings}
             mode="annual"
+            seasonYear={activeSeasonYear}
             hasCupStarted={hasCupStarted}
           />
         )}

@@ -172,16 +172,53 @@ export async function performCloseMatchVoting(
 
   const votesRes = await client
     .from("match_votes")
-    .select("target_player_id, voted_mvp")
+    .select("target_player_id, rating, voted_mvp")
     .eq("match_id", matchRow.id);
 
   const voteRows =
     !votesRes.error && Array.isArray(votesRes.data)
       ? (votesRes.data as Array<{
           target_player_id: string;
+          rating?: number | string | null;
           voted_mvp: boolean;
         }>)
       : [];
+
+  const ratingsByTarget = new Map<string, number[]>();
+  for (const row of voteRows) {
+    if (row.rating === null || row.rating === undefined || row.rating === "") {
+      continue;
+    }
+    const numericRating =
+      typeof row.rating === "number" ? row.rating : Number(row.rating);
+    if (
+      Number.isFinite(numericRating) &&
+      numericRating >= 0 &&
+      numericRating <= 10
+    ) {
+      const scores = ratingsByTarget.get(row.target_player_id) ?? [];
+      scores.push(numericRating);
+      ratingsByTarget.set(row.target_player_id, scores);
+    }
+  }
+
+  for (const [targetPlayerId, scores] of ratingsByTarget.entries()) {
+    const avg =
+      Math.round(
+        (scores.reduce((acc, n) => acc + n, 0) / scores.length) * 100
+      ) / 100;
+    const ratingRes = await client
+      .from("match_players")
+      .update({ admin_rating: avg })
+      .eq("match_id", matchRow.id)
+      .eq("player_id", targetPlayerId);
+    if (ratingRes.error) {
+      return dbErrorResult(
+        ratingRes.error,
+        "La votación se cerró, pero falló la actualización de promedios."
+      );
+    }
+  }
 
   const computedWinners = computeWinningMvpPlayerIds(
     voteRows.map((row) => ({
