@@ -465,7 +465,9 @@ function mergeRendimientosSheet(
     }
   }
 
+  const maxHeaderCol = Math.min(ws.actualColumnCount || ws.columnCount, 200);
   let inRatingsSection = false;
+  let lastGaPlayerName = "";
   const ratingsColToMatch = new Map<number, Match>();
 
   for (let r = 4; r <= ws.rowCount; r++) {
@@ -473,34 +475,46 @@ function mergeRendimientosSheet(
     const col1 = cellText(row.getCell(1));
     const col2 = cellText(row.getCell(2));
 
-    if (!col1) continue;
-
-    if (col1.toLowerCase().includes("calificaciones")) {
-      inRatingsSection = true;
-      continue;
+    // Detect "Calificaciones" banner even when placed in column D (unmerged header)
+    if (!inRatingsSection) {
+      let foundCalificaciones = false;
+      for (let c = 1; c <= 6; c++) {
+        if (cellText(row.getCell(c)).toLowerCase().includes("calificaciones")) {
+          foundCalificaciones = true;
+          break;
+        }
+      }
+      if (foundCalificaciones) {
+        inRatingsSection = true;
+        continue;
+      }
     }
 
     if (inRatingsSection) {
-      if (col1.toLowerCase() === "jugador") {
-        // Parse ratings header rows (row 87 has month names, row 88 has ISO dates or match numbers)
-        for (let c = 3; c <= ws.columnCount; c++) {
-          const v = cellText(row.getCell(c));
-          if (!v) continue;
-          if (isIntegerString(v)) {
-            const match = seasonMatchesByNumber.get(Number(v));
-            if (match) ratingsColToMatch.set(c, match);
-          } else if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
-            const byDate = seasonMatchesByDate.get(v);
-            if (byDate) {
-              ratingsColToMatch.set(c, byDate);
-            } else {
-              // Fallback to aligned G/A match number column when Excel has a 1-day date typo
-              const fallbackNum = colToMatchNumber.get(c);
-              const byNum =
-                fallbackNum !== undefined
-                  ? seasonMatchesByNumber.get(fallbackNum)
-                  : undefined;
-              if (byNum) ratingsColToMatch.set(c, byNum);
+      if (!col1 || col1.toLowerCase() === "jugador") {
+        // Parse ratings header rows (month names row + ISO dates or match numbers row,
+        // where col1 may be "Jugador" when merged or empty when unmerged).
+        // Skip empty trailing rows once the header map has been resolved.
+        if (ratingsColToMatch.size === 0) {
+          for (let c = 3; c <= maxHeaderCol; c++) {
+            const v = cellText(row.getCell(c));
+            if (!v) continue;
+            if (isIntegerString(v)) {
+              const match = seasonMatchesByNumber.get(Number(v));
+              if (match) ratingsColToMatch.set(c, match);
+            } else if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+              const byDate = seasonMatchesByDate.get(v);
+              if (byDate) {
+                ratingsColToMatch.set(c, byDate);
+              } else {
+                // Fallback to aligned G/A match number column when Excel has a 1-day date typo
+                const fallbackNum = colToMatchNumber.get(c);
+                const byNum =
+                  fallbackNum !== undefined
+                    ? seasonMatchesByNumber.get(fallbackNum)
+                    : undefined;
+                if (byNum) ratingsColToMatch.set(c, byNum);
+              }
             }
           }
         }
@@ -533,9 +547,12 @@ function mergeRendimientosSheet(
       continue;
     }
 
-    // Goals & Assists section
+    // Goals & Assists section (handle unmerged "A" rows where col1 is empty)
     if (col2 !== "G" && col2 !== "A") continue;
-    const reg = registry.getOrCreate(col1);
+    if (col1) lastGaPlayerName = col1;
+    const playerName = col1 || lastGaPlayerName;
+    if (!playerName) continue;
+    const reg = registry.getOrCreate(playerName);
     if (!reg) continue;
 
     for (const [colIdx, mNum] of colToMatchNumber.entries()) {
