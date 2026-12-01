@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import ExcelJS from "exceljs";
 import path from "path";
 import fs from "fs";
 import { normalizePlayerName, parseCupCaptainCell, parseSpanishDate } from "./normalize";
-import { parseLolonmebolWorkbookFile } from "./parser";
+import { parseLolonmebolWorkbookBuffer, parseLolonmebolWorkbookFile } from "./parser";
 import { computeImportDiff, applyImportDiff } from "./diff";
 import { computeFundSummary, computePairwiseStats, computeStandings } from "@/lib/engine";
 
@@ -211,4 +212,43 @@ describe("Excel Importer & Real LOLONMEBOL.xlsx Cross-Check", () => {
     },
     15_000
   );
+
+  it("parses Rendimientos 26 Calificaciones when header is in column D and date/assist rows have empty column A", async () => {
+    const wb = new ExcelJS.Workbook();
+    const partidos = wb.addWorksheet("Fechas 26");
+    partidos.addRow(["⭐ Liga 26", ""]);
+    partidos.addRow([1, "4 de febrero"]);
+    partidos.addRow([10, 7]);
+    partidos.addRow(["B. Aguzzi ⭐⭐⭐", "Fausto"]);
+    partidos.addRow(["Joaco", "Gero"]);
+
+    const rend = wb.addWorksheet("Rendimientos 26");
+    rend.addRow([null, null, null, "Goles y asistencias"]);
+    rend.addRow(["Jugador", "Total", null, "Fecha"]);
+    rend.addRow([null, null, null, 1]);
+    rend.addRow(["B. Aguzzi ⭐⭐⭐", "G", 3, 3]);
+    rend.addRow([null, "A", 2, 2]);
+    rend.addRow([null, "G/A", 5, 5]);
+    rend.addRow(["Fausto", "G", 1, 1]);
+    rend.addRow([null, "A", 1, 1]);
+    rend.addRow([null]);
+    rend.addRow([null, null, null, "Calificaciones"]);
+    rend.addRow(["Jugador", "Prom.", "Total", "Febrero"]);
+    rend.addRow([null, null, null, "2026-02-04"]);
+    rend.addRow(["B. Aguzzi ⭐⭐⭐", 8, 8, 8]);
+    rend.addRow(["Fausto", 7.5, 7.5, 7.5]);
+
+    const buffer = (await wb.xlsx.writeBuffer()) as ArrayBuffer;
+    const dataset = await parseLolonmebolWorkbookBuffer(buffer);
+    const match = dataset.matches.find((m) => m.matchNumber === 1)!;
+    const aguzzi = match.players.find((p) => p.playerId === "b-aguzzi")!;
+    const fausto = match.players.find((p) => p.playerId === "fausto")!;
+
+    expect(aguzzi.goals).toBe(3);
+    expect(aguzzi.assists).toBe(2);
+    expect(aguzzi.adminRating).toBe(8);
+    expect(fausto.goals).toBe(1);
+    expect(fausto.assists).toBe(1);
+    expect(fausto.adminRating).toBe(7.5);
+  });
 });
