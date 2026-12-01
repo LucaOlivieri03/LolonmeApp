@@ -42,7 +42,7 @@ function createMockClient(handlers: {
   matchRow?: { id: string; voting_status: "open" | "closed" } | null;
   roster?: Array<{ player_id: string }>;
   players?: Array<{ id: string; slug: string }>;
-  votes?: Array<{ target_player_id: string; voted_mvp: boolean }>;
+  votes?: Array<{ target_player_id: string; rating?: number; voted_mvp: boolean }>;
   onUpsert?: (rows: unknown) => void;
   onUpdate?: (table: string, payload: unknown) => void;
 }): AdminDbClient {
@@ -133,13 +133,14 @@ describe("voting-core server mutations", () => {
     if (!closeRes.ok) expect(closeRes.code).toBe("UNAUTHENTICATED");
   });
 
-  it("allows admin to open voting and close voting while applying top MVP", async () => {
+  it("allows admin to open voting and close voting while applying top MVP and average ratings", async () => {
     const updates: Array<{ table: string; payload: unknown }> = [];
     const client = createMockClient({
       matchRow: { id: MATCH_UUID, voting_status: "open" },
       votes: [
-        { target_player_id: PLAYER_2_UUID, voted_mvp: true },
-        { target_player_id: PLAYER_2_UUID, voted_mvp: true },
+        { target_player_id: PLAYER_2_UUID, rating: 8, voted_mvp: true },
+        { target_player_id: PLAYER_2_UUID, rating: 9, voted_mvp: true },
+        { target_player_id: PLAYER_1_UUID, rating: 7.5, voted_mvp: false },
       ],
       onUpdate: (table, payload) => updates.push({ table, payload }),
     });
@@ -163,6 +164,14 @@ describe("voting-core server mutations", () => {
           (u.payload as { is_mvp?: boolean }).is_mvp === true
       )
     ).toBe(true);
+    expect(updates).toContainEqual({
+      table: "match_players",
+      payload: { admin_rating: 8.5 },
+    });
+    expect(updates).toContainEqual({
+      table: "match_players",
+      payload: { admin_rating: 7.5 },
+    });
   });
 
   it("blocks voting when match voting is closed", async () => {

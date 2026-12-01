@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import Link from "next/link";
 import { AlertTriangle, Award, ChevronDown, ChevronUp, Crown, Star } from "lucide-react";
 import type { StandingsResult } from "@/lib/engine";
 import { cn } from "@/lib/utils";
@@ -8,6 +9,7 @@ import { cn } from "@/lib/utils";
 interface StandingsTableProps {
   result: StandingsResult;
   mode: "annual" | "historical";
+  seasonYear?: number;
   initialLimit?: number;
   hasCupStarted?: boolean;
 }
@@ -15,6 +17,7 @@ interface StandingsTableProps {
 export function StandingsTable({
   result,
   mode,
+  seasonYear,
   initialLimit = mode === "historical" ? 15 : undefined,
   hasCupStarted = false,
 }: StandingsTableProps) {
@@ -158,7 +161,15 @@ export function StandingsTable({
                         stickyHover
                       )}
                     >
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
+                      <Link
+                        href={
+                          mode === "annual" && typeof seasonYear === "number"
+                            ? `/stats?tab=player&player=${encodeURIComponent(row.playerId)}&season=${seasonYear}`
+                            : `/stats?tab=player&player=${encodeURIComponent(row.playerId)}`
+                        }
+                        title={`Ver estadísticas de ${row.displayName}`}
+                        className="inline-flex min-h-7 items-center gap-1.5 whitespace-nowrap rounded-sm transition-colors hover:text-pitch-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pitch-700"
+                      >
                         {isLeader && row.points > 0 && (
                           <Crown
                             className="h-3.5 w-3.5 shrink-0 text-gold-500"
@@ -181,7 +192,7 @@ export function StandingsTable({
                             ))}
                           </span>
                         )}
-                      </div>
+                      </Link>
                     </td>
                     <td className="font-display py-2.5 px-2.5 text-center text-lg font-extrabold text-pitch-800">
                       {row.points}
