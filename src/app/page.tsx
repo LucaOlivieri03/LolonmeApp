@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
+import { CalendarInteractiveView } from "@/components/calendar/CalendarInteractiveView";
 import { AnnouncementsCarousel } from "@/components/tournament/AnnouncementsCarousel";
 import { HomeCompetitionTabs } from "@/components/tournament/HomeCompetitionTabs";
 import { formatDateEs } from "@/lib/utils";
@@ -32,6 +33,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     seasonMatchesCount,
     announcements,
     latestEvent,
+    calendar,
   } = viewModel;
 
   const leader = annualStandings.rows[0];
@@ -142,6 +144,23 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         cupEditionName={cupEditionName}
         cupTies={cupTies}
       />
+
+      {/* Embedded Official Calendar on Home */}
+      <section
+        id="calendario"
+        aria-label="Calendario oficial"
+        className="pt-2"
+      >
+        <CalendarInteractiveView
+          key={calendar.selectedSeasonId}
+          seasons={calendar.seasons}
+          selectedSeasonId={calendar.selectedSeasonId}
+          events={calendar.events}
+          groupedByMonth={calendar.groupedByMonth}
+          initialMonth={calendar.initialMonth}
+          embedded
+        />
+      </section>
     </div>
   );
 }

@@ -385,6 +385,29 @@ async function resolveCupTieUuid(
   return (tie as { id: string }).id;
 }
 
+const MATCH_TYPE_CALENDAR_LABELS: Record<MatchType, string> = {
+  league: "Liga",
+  league_tiebreaker: "Desempate Liga",
+  cup: "Copa",
+  lolonmebol: "Final LOLONMEBOL",
+  special_f11: "Fecha Especial F11",
+};
+
+function matchTypeToCalendarEventType(matchType: MatchType): CalendarEventType {
+  if (matchType === "league_tiebreaker") return "league";
+  return matchType;
+}
+
+function buildUpcomingMatchCalendarTitle(
+  matchType: MatchType,
+  matchNumber: number | null,
+  modality: MatchModality
+): string {
+  const base = MATCH_TYPE_CALENDAR_LABELS[matchType] ?? "Partido";
+  const withNum = matchNumber !== null ? `${base} #${matchNumber}` : base;
+  return `${withNum} (${modality})`;
+}
+
 function validateMatchInput(
   input: CreateMatchInput
 ): { ok: true; computedOutcome: "A" | "B" | "draw" | null } | { ok: false; error: string } {
@@ -425,7 +448,27 @@ function validateMatchInput(
     return { ok: false, error: "Resultado de partido inválido." };
   }
 
-  if (!Array.isArray(input.roster) || input.roster.length === 0) {
+  let computedOutcome: "A" | "B" | "draw" | null = input.resultOutcome ?? null;
+  if (input.teamAScore !== null && input.teamBScore !== null) {
+    computedOutcome =
+      input.teamAScore > input.teamBScore
+        ? "A"
+        : input.teamBScore > input.teamAScore
+          ? "B"
+          : "draw";
+  }
+
+  if (!Array.isArray(input.roster)) {
+    return {
+      ok: false,
+      error: "El plantel del partido es inválido.",
+    };
+  }
+
+  if (input.roster.length === 0) {
+    if (computedOutcome === null) {
+      return { ok: true, computedOutcome: null };
+    }
     return {
       ok: false,
       error: "El partido debe tener al menos un jugador en el plantel.",
@@ -475,21 +518,11 @@ function validateMatchInput(
     }
   }
 
-  if (countA === 0 || countB === 0) {
+  if (computedOutcome !== null && (countA === 0 || countB === 0)) {
     return {
       ok: false,
       error: "Ambos equipos (A y B) deben tener al menos un jugador.",
     };
-  }
-
-  let computedOutcome: "A" | "B" | "draw" | null = input.resultOutcome ?? null;
-  if (input.teamAScore !== null && input.teamBScore !== null) {
-    computedOutcome =
-      input.teamAScore > input.teamBScore
-        ? "A"
-        : input.teamBScore > input.teamAScore
-          ? "B"
-          : "draw";
   }
 
   return { ok: true, computedOutcome };
@@ -573,10 +606,13 @@ export async function performCreateMatch(
     return { ok: false, code: "NOT_FOUND", error: "Temporada no encontrada." };
   }
 
-  const playerUuidMap = await resolvePlayerUuidMap(
-    db,
-    input.roster.map((r) => r.playerId)
-  );
+  const playerUuidMap =
+    input.roster.length > 0
+      ? await resolvePlayerUuidMap(
+          db,
+          input.roster.map((r) => r.playerId)
+        )
+      : new Map<string, string>();
   const missingPlayer = input.roster.find(
     (r) => !playerUuidMap.has(r.playerId.trim())
   );
@@ -637,28 +673,57 @@ export async function performCreateMatch(
   }
 
   const matchRow = insertedMatch as { id: string; slug: string };
-  const rosterRows = buildMatchPlayerRows(
-    matchRow.id,
-    input.roster,
-    playerUuidMap
-  );
-
-  const { error: rosterErr } = await db
-    .from("match_players")
-    .insert(rosterRows);
-
-  if (rosterErr) {
-    // Compensating rollback so we never leave an orphan match without players
-    await db.from("matches").delete().eq("id", matchRow.id);
-    return dbErrorResult(
-      rosterErr,
-      "No se pudo guardar el plantel del partido (se revirtió la carga)"
+  if (input.roster.length > 0) {
+    const rosterRows = buildMatchPlayerRows(
+      matchRow.id,
+      input.roster,
+      playerUuidMap
     );
+
+    const { error: rosterErr } = await db
+      .from("match_players")
+      .insert(rosterRows);
+
+    if (rosterErr) {
+      // Compensating rollback so we never leave an orphan match without players
+      await db.from("matches").delete().eq("id", matchRow.id);
+      return dbErrorResult(
+        rosterErr,
+        "No se pudo guardar el plantel del partido (se revirtió la carga)"
+      );
+    }
+  }
+
+  const isUpcoming = validation.computedOutcome === null;
+  if (isUpcoming) {
+    const externalKey = `ev-match-${season.year}-${Date.now()}-${randomUUID().slice(0, 6)}`;
+    const { error: calErr } = await db.from("calendar_events").insert({
+      season_id: season.id,
+      title: buildUpcomingMatchCalendarTitle(
+        input.matchType,
+        input.matchNumber,
+        input.modality
+      ),
+      description: input.notes?.trim() || null,
+      event_date: input.matchDate,
+      event_type: matchTypeToCalendarEventType(input.matchType),
+      match_id: matchRow.id,
+      created_by: session.playerUuid,
+      external_key: externalKey,
+    });
+    if (calErr) {
+      console.warn(
+        "[admin] Could not auto-create calendar_events row for upcoming match:",
+        calErr.message ?? "unknown"
+      );
+    }
   }
 
   return {
     ok: true,
-    message: "Partido cargado y tablas recalculadas.",
+    message: isUpcoming
+      ? "Próximo partido programado y agregado al calendario."
+      : "Partido cargado y tablas recalculadas.",
     data: { id: matchRow.slug },
   };
 }
@@ -690,10 +755,13 @@ export async function performUpdateMatch(
     return { ok: false, code: "NOT_FOUND", error: "Temporada no encontrada." };
   }
 
-  const playerUuidMap = await resolvePlayerUuidMap(
-    db,
-    input.roster.map((r) => r.playerId)
-  );
+  const playerUuidMap =
+    input.roster.length > 0
+      ? await resolvePlayerUuidMap(
+          db,
+          input.roster.map((r) => r.playerId)
+        )
+      : new Map<string, string>();
   const missingPlayer = input.roster.find(
     (r) => !playerUuidMap.has(r.playerId.trim())
   );
@@ -791,22 +859,24 @@ export async function performUpdateMatch(
     .map((row) => String(row.player_id))
     .filter((pid) => !nextPlayerUuids.has(pid));
 
-  const { error: upsertErr } = await db
-    .from("match_players")
-    .upsert(nextRosterRows, { onConflict: "match_id,player_id" });
+  if (nextRosterRows.length > 0) {
+    const { error: upsertErr } = await db
+      .from("match_players")
+      .upsert(nextRosterRows, { onConflict: "match_id,player_id" });
 
-  if (upsertErr) {
-    const { id: _id, slug: _slug, ...restoreFields } = prevMatch as Record<
-      string,
-      unknown
-    >;
-    void _id;
-    void _slug;
-    await db.from("matches").update(restoreFields).eq("id", matchUuid);
-    return dbErrorResult(
-      upsertErr,
-      "No se pudo actualizar el plantel del partido"
-    );
+    if (upsertErr) {
+      const { id: _id, slug: _slug, ...restoreFields } = prevMatch as Record<
+        string,
+        unknown
+      >;
+      void _id;
+      void _slug;
+      await db.from("matches").update(restoreFields).eq("id", matchUuid);
+      return dbErrorResult(
+        upsertErr,
+        "No se pudo actualizar el plantel del partido"
+      );
+    }
   }
 
   if (removedPlayerUuids.length > 0) {
@@ -842,6 +912,15 @@ export async function performUpdateMatch(
         "No se pudieron quitar los jugadores removidos del partido"
       );
     }
+  }
+
+  if (
+    (prevMatch as { match_date?: string } | null)?.match_date !== input.matchDate
+  ) {
+    await db
+      .from("calendar_events")
+      .update({ event_date: input.matchDate })
+      .eq("match_id", matchUuid);
   }
 
   return {

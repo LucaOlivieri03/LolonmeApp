@@ -204,12 +204,12 @@ export function InstallAppButton() {
         title="Descargar aplicación"
         aria-label="Descargar aplicación"
         className={cn(
-          "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-md border px-2 text-xs font-semibold transition-colors sm:px-2.5",
+          "inline-flex min-h-10 min-w-9 items-center justify-center gap-1.5 rounded-md border px-1.5 text-xs font-semibold transition-colors sm:min-w-10 sm:px-2.5",
           "border-gold-400/50 bg-pitch-900/80 text-gold-400 hover:border-gold-400 hover:bg-pitch-900 disabled:opacity-60"
         )}
       >
         <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="hidden sm:inline">Descargar</span>
+        <span className="hidden xl:inline">Descargar</span>
       </button>
 
       {showIosBanner &&

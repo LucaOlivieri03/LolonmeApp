@@ -51,6 +51,7 @@ export interface HomeViewModel {
   seasonMatchesCount: number;
   announcements: Announcement[];
   latestEvent: CalendarEvent | null;
+  calendar: CalendarViewModel;
 }
 
 export interface CalendarViewModel {
