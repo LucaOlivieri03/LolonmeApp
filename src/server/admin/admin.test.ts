@@ -1373,4 +1373,78 @@ describe("WU-6 SSR Admin Guard & Architectural Contracts", () => {
       consoleSpy.mockRestore();
     }
   });
+
+  it("allows creating an upcoming match without score/roster, auto-creates a linked calendar event, and lets admin complete it later", async () => {
+    const { db, store } = createFakeDb();
+    const initialCalendarCount = store.calendar_events.length;
+
+    const createRes = await performCreateMatch(db, OPERATOR_SESSION, {
+      seasonId: "season-2026",
+      matchNumber: 12,
+      matchDate: "2026-12-20",
+      matchType: "league",
+      modality: "F5",
+      teamAScore: null,
+      teamBScore: null,
+      countsForLeague: true,
+      notes: "Cancha 1 · 21hs",
+      roster: [],
+    });
+
+    expect(createRes.ok).toBe(true);
+    const createdMatch = store.matches.find(
+      (m) => m.match_date === "2026-12-20"
+    );
+    expect(createdMatch).toBeDefined();
+    expect(createdMatch?.team_a_score).toBeNull();
+    expect(createdMatch?.team_b_score).toBeNull();
+    expect(createdMatch?.result_outcome).toBeNull();
+
+    // Auto-created calendar event linked to the upcoming match
+    expect(store.calendar_events.length).toBe(initialCalendarCount + 1);
+    const linkedEvent = store.calendar_events.find(
+      (ev) => ev.match_id === createdMatch?.id
+    );
+    expect(linkedEvent).toBeDefined();
+    expect(linkedEvent?.event_date).toBe("2026-12-20");
+    expect(linkedEvent?.event_type).toBe("league");
+    expect(linkedEvent?.description).toBe("Cancha 1 · 21hs");
+
+    // A finished match with scores still requires players on both teams
+    const invalidFinished = await performCreateMatch(db, OPERATOR_SESSION, {
+      seasonId: "season-2026",
+      matchNumber: 13,
+      matchDate: "2026-12-21",
+      matchType: "league",
+      modality: "F5",
+      teamAScore: 6,
+      teamBScore: 4,
+      countsForLeague: true,
+      roster: [],
+    });
+    expect(invalidFinished.ok).toBe(false);
+
+    // Completing the upcoming match later via performUpdateMatch works and syncs date
+    const updateRes = await performUpdateMatch(db, ADMIN_SESSION, {
+      matchId: String(createdMatch?.slug),
+      seasonId: "season-2026",
+      matchNumber: 12,
+      matchDate: "2026-12-22",
+      matchType: "league",
+      modality: "F5",
+      teamAScore: 7,
+      teamBScore: 5,
+      countsForLeague: true,
+      notes: "Cancha 1 · 21hs",
+      roster: [
+        { playerId: "b-aguzzi", team: "A" },
+        { playerId: "pipo", team: "B" },
+      ],
+    });
+    expect(updateRes.ok).toBe(true);
+    const syncedEvent = store.calendar_events.find(
+      (ev) => ev.match_id === createdMatch?.id
+    );
+    expect(syncedEvent?.event_date).toBe("2026-12-22");
+  });
 });

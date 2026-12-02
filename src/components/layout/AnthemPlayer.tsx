@@ -105,7 +105,7 @@ export function AnthemPlayer() {
         title={isPlaying ? "Pausar himno de LOLONMEBOL" : "Reproducir himno de LOLONMEBOL"}
         aria-label={isPlaying ? "Pausar himno de LOLONMEBOL" : "Reproducir himno de LOLONMEBOL"}
         className={cn(
-          "relative inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 px-2 text-xs font-semibold transition-colors lg:px-2.5",
+          "relative inline-flex min-h-10 min-w-9 items-center justify-center gap-1.5 px-1.5 text-xs font-semibold transition-colors sm:min-w-10 sm:px-2 lg:px-2.5",
           isPlaying
             ? "bg-leather-700 text-white"
             : "text-pitch-50 hover:bg-white/10"
@@ -135,7 +135,7 @@ export function AnthemPlayer() {
             />
           </span>
         )}
-        <span className="hidden lg:inline">Himno</span>
+        <span className="hidden xl:inline">Himno</span>
       </button>
       <button
         type="button"
@@ -148,7 +148,7 @@ export function AnthemPlayer() {
         }
         aria-label={mode === "chorus" ? "Cambiar himno a modo completo" : "Cambiar himno a modo estribillo"}
         className={cn(
-          "inline-flex min-h-10 min-w-10 items-center justify-center gap-1 border-l border-white/15 px-1.5 text-xs font-medium transition-colors hover:bg-white/10 sm:px-2 xl:px-2.5",
+          "hidden min-h-10 min-w-10 items-center justify-center gap-1 border-l border-white/15 px-1.5 text-xs font-medium transition-colors hover:bg-white/10 sm:inline-flex sm:px-2 xl:px-2.5",
           mode === "full" ? "bg-pitch-950/70 text-white" : "text-gold-400"
         )}
       >

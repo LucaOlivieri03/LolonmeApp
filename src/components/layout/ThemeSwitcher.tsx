@@ -169,7 +169,7 @@ export function ThemeSwitcher({
         aria-label={`Cambiar tema visual (actual: ${currentTheme.label})`}
         title={`Tema: ${currentTheme.label}`}
         className={cn(
-          "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-md border px-2 text-xs font-semibold transition-colors",
+          "inline-flex min-h-10 min-w-9 items-center justify-center gap-1.5 rounded-md border px-1.5 text-xs font-semibold transition-colors sm:min-w-10 sm:px-2",
           open
             ? "border-gold-400 bg-pitch-900 text-gold-400"
             : "border-white/20 bg-pitch-900/60 text-pitch-50 hover:border-white/35 hover:bg-pitch-900"
@@ -177,7 +177,7 @@ export function ThemeSwitcher({
       >
         <Palette className="h-4 w-4 shrink-0" />
         <span
-          className="h-2.5 w-2.5 shrink-0 rounded-sm border border-white/40"
+          className="hidden h-2.5 w-2.5 shrink-0 rounded-sm border border-white/40 sm:inline-block"
           style={{ backgroundColor: currentTheme.swatch }}
           aria-hidden="true"
         />

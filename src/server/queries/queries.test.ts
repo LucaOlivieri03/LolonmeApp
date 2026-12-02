@@ -173,6 +173,97 @@ describe("Server Public Queries — Home & Calendar ViewModels", () => {
     expect(stats.profile.row).toBeNull();
   });
 
+  it("includes upcoming matches in buildCalendarViewModel without duplicating linked events, and embeds calendar in buildHomeViewModel", () => {
+    const data = {
+      seasons: [
+        {
+          id: "season-2026",
+          year: 2026,
+          name: "Temporada 2026",
+          status: "active" as const,
+        },
+      ],
+      players: [],
+      aliases: [],
+      titles: [],
+      matches: [
+        {
+          id: "match-played",
+          seasonId: "season-2026",
+          matchNumber: 1,
+          matchDate: "2026-03-01",
+          matchType: "league" as const,
+          modality: "F5" as const,
+          teamAScore: 5,
+          teamBScore: 3,
+          resultOutcome: "A" as const,
+          countsForLeague: true,
+          countsForStats: true,
+          votingStatus: "closed" as const,
+          players: [],
+        },
+        {
+          id: "match-upcoming-linked",
+          seasonId: "season-2026",
+          matchNumber: 2,
+          matchDate: "2026-12-10",
+          matchType: "league" as const,
+          modality: "F5" as const,
+          teamAScore: null,
+          teamBScore: null,
+          resultOutcome: null,
+          countsForLeague: true,
+          countsForStats: true,
+          votingStatus: "closed" as const,
+          players: [],
+        },
+        {
+          id: "match-upcoming-unlinked",
+          seasonId: "season-2026",
+          matchNumber: 3,
+          matchDate: "2026-12-17",
+          matchType: "cup" as const,
+          modality: "F6" as const,
+          teamAScore: null,
+          teamBScore: null,
+          resultOutcome: null,
+          countsForLeague: true,
+          countsForStats: true,
+          votingStatus: "closed" as const,
+          notes: "Cancha 2 - 21hs",
+          players: [],
+        },
+      ],
+      calendarEvents: [
+        {
+          id: "ev-linked",
+          seasonId: "season-2026",
+          title: "Liga #2 (F5)",
+          eventDate: "2026-12-10",
+          eventType: "league" as const,
+          matchId: "match-upcoming-linked",
+        },
+      ],
+      announcements: [],
+      cupEditions: [],
+      cupTies: [],
+    };
+
+    const calendar = buildCalendarViewModel(data, 2026);
+    expect(calendar.events).toHaveLength(2);
+    expect(calendar.events.map((e) => e.matchId)).toEqual([
+      "match-upcoming-unlinked",
+      "match-upcoming-linked",
+    ]);
+    expect(calendar.events[0].title).toContain("Copa");
+    expect(calendar.events[0].description).toBe("Cancha 2 - 21hs");
+
+    const home = buildHomeViewModel(data, 2026);
+    expect(home.seasonMatchesCount).toBe(1);
+    expect(home.calendar.events).toHaveLength(2);
+    expect(home.calendar.selectedSeasonId).toBe("season-2026");
+  });
+
   it("loadMatchesViewModel matches filterMatches 100% across filters and excludes sensitive fields", async () => {
     const rawDataset = loadRealSeedDataset();
     rawDataset.players[0] = {

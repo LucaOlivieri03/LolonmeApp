@@ -104,6 +104,7 @@ interface CalendarInteractiveViewProps {
   events: CalendarEventItem[];
   groupedByMonth: CalendarMonthGroup[];
   initialMonth: string;
+  embedded?: boolean;
 }
 
 export function CalendarInteractiveView({
@@ -112,6 +113,7 @@ export function CalendarInteractiveView({
   events,
   groupedByMonth: initialGroupedByMonth,
   initialMonth,
+  embedded = false,
 }: CalendarInteractiveViewProps) {
   const [typeFilter, setTypeFilter] = useState<CalendarEventType | "ALL">(
     "ALL"
@@ -249,10 +251,17 @@ export function CalendarInteractiveView({
     <div className="space-y-5">
       <header className="flex flex-col gap-3 border-b border-rule pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display flex items-center gap-2 text-3xl font-extrabold tracking-wide text-ink">
-            <CalendarDays className="h-6 w-6 text-pitch-700" />
-            Calendario oficial
-          </h1>
+          {embedded ? (
+            <h2 className="font-display flex items-center gap-2 text-2xl font-extrabold tracking-wide text-ink">
+              <CalendarDays className="h-5 w-5 text-pitch-700" />
+              Calendario oficial
+            </h2>
+          ) : (
+            <h1 className="font-display flex items-center gap-2 text-3xl font-extrabold tracking-wide text-ink">
+              <CalendarDays className="h-6 w-6 text-pitch-700" />
+              Calendario oficial
+            </h1>
+          )}
           <p className="mt-0.5 text-sm text-ink-muted">
             Grilla mensual interactiva y agenda de Liga, Copa, LOLONMEBOL, F11 y descansos
           </p>
@@ -323,46 +332,56 @@ export function CalendarInteractiveView({
             </button>
           </div>
 
-          <div
-            className="flex flex-wrap gap-1.5"
-            role="group"
-            aria-label="Temporada"
-          >
-            {seasons.map((s, index) => {
-              const isSelected = selectedSeasonId === s.id;
-              const href =
-                index === 0 ? "/calendario" : `/calendario?season=${s.year}`;
-              return (
-                <Link
-                  key={s.id}
-                  href={href}
-                  scroll={false}
-                  aria-current={isSelected ? "page" : undefined}
-                  className={cn(
-                    "font-display inline-flex min-h-10 items-center rounded-md border px-3.5 text-base font-bold tracking-wide transition-colors",
-                    isSelected
-                      ? "border-leather-600 bg-leather-600 text-white"
-                      : "border-rule bg-surface text-ink-muted hover:border-rule-strong hover:text-ink"
-                  )}
-                >
-                  {s.year}
-                </Link>
-              );
-            })}
+          {embedded ? (
             <Link
-              href="/calendario?season=all"
-              scroll={false}
-              aria-current={selectedSeasonId === "ALL" ? "page" : undefined}
-              className={cn(
-                "inline-flex min-h-10 items-center rounded-md border px-3.5 text-sm font-semibold transition-colors",
-                selectedSeasonId === "ALL"
-                  ? "border-leather-600 bg-leather-600 text-white"
-                  : "border-rule bg-surface text-ink-muted hover:border-rule-strong hover:text-ink"
-              )}
+              href="/calendario"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-rule bg-surface px-3 text-xs font-bold text-ink transition-colors hover:border-pitch-700 hover:bg-pitch-50 hover:text-pitch-800"
             >
-              Todas
+              Ver completo
+              <ChevronRight className="h-3.5 w-3.5" />
             </Link>
-          </div>
+          ) : (
+            <div
+              className="flex flex-wrap gap-1.5"
+              role="group"
+              aria-label="Temporada"
+            >
+              {seasons.map((s, index) => {
+                const isSelected = selectedSeasonId === s.id;
+                const href =
+                  index === 0 ? "/calendario" : `/calendario?season=${s.year}`;
+                return (
+                  <Link
+                    key={s.id}
+                    href={href}
+                    scroll={false}
+                    aria-current={isSelected ? "page" : undefined}
+                    className={cn(
+                      "font-display inline-flex min-h-10 items-center rounded-md border px-3.5 text-base font-bold tracking-wide transition-colors",
+                      isSelected
+                        ? "border-leather-600 bg-leather-600 text-white"
+                        : "border-rule bg-surface text-ink-muted hover:border-rule-strong hover:text-ink"
+                    )}
+                  >
+                    {s.year}
+                  </Link>
+                );
+              })}
+              <Link
+                href="/calendario?season=all"
+                scroll={false}
+                aria-current={selectedSeasonId === "ALL" ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-10 items-center rounded-md border px-3.5 text-sm font-semibold transition-colors",
+                  selectedSeasonId === "ALL"
+                    ? "border-leather-600 bg-leather-600 text-white"
+                    : "border-rule bg-surface text-ink-muted hover:border-rule-strong hover:text-ink"
+                )}
+              >
+                Todas
+              </Link>
+            </div>
+          )}
         </div>
       </header>
 
