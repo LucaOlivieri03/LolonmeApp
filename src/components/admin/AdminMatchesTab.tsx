@@ -57,10 +57,12 @@ export function AdminMatchesTab({
   const [rawSeasonId, setRawSeasonId] = useState(defaultSeasonId);
   const seasonId = resolveDefaultSeasonId(seasons, rawSeasonId);
 
+  const [matchMode, setMatchMode] = useState<"played" | "upcoming">("played");
   const [mType, setMType] = useState<MatchType>("league");
   const [mModality, setMModality] = useState<MatchModality>("F5");
   const [mDate, setMDate] = useState(() => getTodayIsoAr());
   const [mNumber, setMNumber] = useState("");
+  const [mNotes, setMNotes] = useState("");
   const [mScoreA, setMScoreA] = useState("8");
   const [mScoreB, setMScoreB] = useState("6");
   const [mCountsLeague, setMCountsLeague] = useState(true);
@@ -219,10 +221,12 @@ export function AdminMatchesTab({
 
   const handleCreateMatch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (teamAIds.length === 0 || teamBIds.length === 0) return;
+    const isUpcoming = matchMode === "upcoming";
+    if (!isUpcoming && (teamAIds.length === 0 || teamBIds.length === 0)) return;
+    if (!mDate.trim()) return;
 
-    const sA = mScoreA.trim() === "" ? null : Number(mScoreA);
-    const sB = mScoreB.trim() === "" ? null : Number(mScoreB);
+    const sA = isUpcoming || mScoreA.trim() === "" ? null : Number(mScoreA);
+    const sB = isUpcoming || mScoreB.trim() === "" ? null : Number(mScoreB);
     const num = mNumber.trim() === "" ? null : Number(mNumber);
 
     setFeedback(null);
@@ -237,18 +241,21 @@ export function AdminMatchesTab({
         teamBScore: sB !== null && Number.isFinite(sB) ? sB : null,
         countsForLeague: mType === "lolonmebol" ? false : mCountsLeague,
         countsForStats: mType === "special_f11" ? mCountsLeague : true,
-        roster: [
-          ...teamAIds.map((pid) => ({
-            playerId: pid,
-            team: "A" as const,
-            isMvp: pid === mvpId,
-          })),
-          ...teamBIds.map((pid) => ({
-            playerId: pid,
-            team: "B" as const,
-            isMvp: pid === mvpId,
-          })),
-        ],
+        notes: mNotes.trim() || null,
+        roster: isUpcoming
+          ? []
+          : [
+              ...teamAIds.map((pid) => ({
+                playerId: pid,
+                team: "A" as const,
+                isMvp: pid === mvpId,
+              })),
+              ...teamBIds.map((pid) => ({
+                playerId: pid,
+                team: "B" as const,
+                isMvp: pid === mvpId,
+              })),
+            ],
       });
 
       if (!res.ok) {
@@ -260,11 +267,14 @@ export function AdminMatchesTab({
       setTeamBIds([]);
       setMvpId("");
       setMNumber("");
+      setMNotes("");
       setFeedback({
         type: "success",
         text:
           res.message ??
-          "Partido guardado. Tablas y estadísticas recalculadas automáticamente.",
+          (isUpcoming
+            ? "Próximo partido programado y agregado al calendario."
+            : "Partido guardado. Tablas y estadísticas recalculadas automáticamente."),
       });
       router.refresh();
     });
@@ -356,10 +366,45 @@ export function AdminMatchesTab({
         onSubmit={handleCreateMatch}
         className="space-y-4 rounded-lg border border-rule bg-surface p-4"
       >
-        <h2 className="font-display flex items-center gap-2 text-xl font-bold tracking-wide text-ink">
-          <PlusCircle className="h-5 w-5 text-pitch-700" />
-          Cargar Nuevo Partido
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <h2 className="font-display flex items-center gap-2 text-xl font-bold tracking-wide text-ink">
+            <PlusCircle className="h-5 w-5 text-pitch-700" />
+            Cargar Nuevo Partido
+          </h2>
+
+          <div
+            className="inline-flex rounded-md border border-rule bg-paper p-0.5"
+            role="group"
+            aria-label="Estado del partido"
+          >
+            <button
+              type="button"
+              aria-pressed={matchMode === "played"}
+              onClick={() => setMatchMode("played")}
+              className={cn(
+                "min-h-10 rounded-sm px-3 text-xs font-bold transition-colors",
+                matchMode === "played"
+                  ? "bg-pitch-800 text-white"
+                  : "text-ink-muted hover:text-ink"
+              )}
+            >
+              Partido jugado
+            </button>
+            <button
+              type="button"
+              aria-pressed={matchMode === "upcoming"}
+              onClick={() => setMatchMode("upcoming")}
+              className={cn(
+                "min-h-10 rounded-sm px-3 text-xs font-bold transition-colors",
+                matchMode === "upcoming"
+                  ? "bg-leather-600 text-white"
+                  : "text-ink-muted hover:text-ink"
+              )}
+            >
+              Próximo partido
+            </button>
+          </div>
+        </div>
 
         <div className="grid gap-2.5 sm:grid-cols-5">
           <select
@@ -415,221 +460,262 @@ export function AdminMatchesTab({
           />
         </div>
 
-        <div className="space-y-3 rounded-md bg-paper p-3">
-          {/* Live scoreboard preview strip */}
-          <div
-            aria-live="polite"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-rule bg-surface px-3 py-2"
-          >
-            <div className="font-display flex items-center gap-2 text-base font-extrabold tracking-wide tabular-nums sm:text-lg">
-              <span className="text-pitch-800">Equipo A</span>
-              <span className="inline-flex min-w-7 items-center justify-center rounded-sm bg-pitch-800 px-1.5 py-0.5 text-white">
-                {quickScoreSummary.displayA}
-              </span>
-              <span className="text-ink-muted">–</span>
-              <span className="inline-flex min-w-7 items-center justify-center rounded-sm bg-navy-800 px-1.5 py-0.5 text-white">
-                {quickScoreSummary.displayB}
-              </span>
-              <span className="text-navy-800">Equipo B</span>
-            </div>
-            <span
-              className={cn(
-                "text-xs font-bold uppercase tracking-wider",
-                quickScoreSummary.verdictTone
-              )}
-            >
-              {quickScoreSummary.verdict}
-            </span>
-          </div>
+        <input
+          type="text"
+          aria-label="Notas o detalle del partido"
+          placeholder={
+            matchMode === "upcoming"
+              ? "Notas opcionales (ej. Cancha 2 · 21:00 hs)"
+              : "Notas opcionales del partido..."
+          }
+          value={mNotes}
+          onChange={(e) => setMNotes(e.target.value)}
+          className="min-h-11 w-full rounded-md border border-rule bg-paper px-3 text-base text-ink sm:text-sm"
+        />
 
-          <div className="flex flex-wrap items-end gap-4">
-            <div>
-              <label
-                htmlFor={`${idPrefix}-quick-score-a`}
-                className="block text-xs font-bold uppercase tracking-wider text-pitch-800"
-              >
-                Goles Eq. A
-              </label>
-              <div className="mt-1 flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => stepQuickScore(mScoreA, -1, setMScoreA)}
-                  aria-label="Restar gol a Equipo A"
-                  className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-rule bg-surface text-ink hover:border-pitch-700 hover:bg-pitch-50"
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <input
-                  id={`${idPrefix}-quick-score-a`}
-                  type="number"
-                  min={0}
-                  value={mScoreA}
-                  onChange={(e) => setMScoreA(e.target.value)}
-                  className="font-display min-h-10 w-16 rounded-md border border-rule bg-surface px-2 text-center text-lg font-bold tabular-nums text-ink"
-                />
-                <button
-                  type="button"
-                  onClick={() => stepQuickScore(mScoreA, 1, setMScoreA)}
-                  aria-label="Sumar gol a Equipo A"
-                  className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-rule bg-surface text-ink hover:border-pitch-700 hover:bg-pitch-50"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-            <div>
-              <label
-                htmlFor={`${idPrefix}-quick-score-b`}
-                className="block text-xs font-bold uppercase tracking-wider text-navy-800"
-              >
-                Goles Eq. B
-              </label>
-              <div className="mt-1 flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => stepQuickScore(mScoreB, -1, setMScoreB)}
-                  aria-label="Restar gol a Equipo B"
-                  className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-rule bg-surface text-ink hover:border-navy-700 hover:bg-navy-50"
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <input
-                  id={`${idPrefix}-quick-score-b`}
-                  type="number"
-                  min={0}
-                  value={mScoreB}
-                  onChange={(e) => setMScoreB(e.target.value)}
-                  className="font-display min-h-10 w-16 rounded-md border border-rule bg-surface px-2 text-center text-lg font-bold tabular-nums text-ink"
-                />
-                <button
-                  type="button"
-                  onClick={() => stepQuickScore(mScoreB, 1, setMScoreB)}
-                  aria-label="Sumar gol a Equipo B"
-                  className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-rule bg-surface text-ink hover:border-navy-700 hover:bg-navy-50"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium text-ink">
-              <input
-                type="checkbox"
-                checked={mCountsLeague}
-                onChange={(e) => setMCountsLeague(e.target.checked)}
-                className="h-4 w-4 accent-pitch-800"
-              />
-              Suma en Tabla Anual
-            </label>
-          </div>
-        </div>
-
-        <div className="space-y-2.5">
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            <PlayerCombobox
-              label="Buscar y sumar/quitar en Equipo A"
-              options={teamAOptions}
-              value={teamASearch}
-              onChange={(id) => {
-                setTeamASearch(id);
-                toggleTeamPlayer(id, "A");
-              }}
-              placeholder="Buscar jugador para Equipo A..."
-              searchPlaceholder="Buscar jugador..."
-            />
-            <PlayerCombobox
-              label="Buscar y sumar/quitar en Equipo B"
-              options={teamBOptions}
-              value={teamBSearch}
-              onChange={(id) => {
-                setTeamBSearch(id);
-                toggleTeamPlayer(id, "B");
-              }}
-              placeholder="Buscar jugador para Equipo B..."
-              searchPlaceholder="Buscar jugador..."
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-md border border-pitch-200 bg-pitch-50/40 p-3">
-              <p className="font-display mb-2 text-base font-bold text-pitch-800">
-                Equipo A ({teamAIds.length})
+        {matchMode === "upcoming" ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-leather-500/35 bg-leather-50/60 px-3.5 py-3">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-ink">
+                Se guardará como partido programado y aparecerá automáticamente en el Calendario.
               </p>
-              <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto">
-                {players.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-pressed={teamAIds.includes(p.id)}
-                    onClick={() => toggleTeamPlayer(p.id, "A")}
-                    className={cn(
-                      "min-h-10 rounded-md border px-2.5 text-xs font-semibold transition-colors",
-                      teamAIds.includes(p.id)
-                        ? "border-pitch-800 bg-pitch-800 text-white"
-                        : "border-rule bg-surface text-ink hover:border-pitch-700"
-                    )}
-                  >
-                    {p.displayName}
-                  </button>
-                ))}
-              </div>
+              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium text-ink-muted">
+                <input
+                  type="checkbox"
+                  checked={mCountsLeague}
+                  onChange={(e) => setMCountsLeague(e.target.checked)}
+                  className="h-4 w-4 accent-pitch-800"
+                />
+                Suma en Tabla Anual cuando se juegue
+              </label>
             </div>
-
-            <div className="rounded-md border border-navy-100 bg-navy-50/40 p-3">
-              <p className="font-display mb-2 text-base font-bold text-navy-800">
-                Equipo B ({teamBIds.length})
-              </p>
-              <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto">
-                {players.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-pressed={teamBIds.includes(p.id)}
-                    onClick={() => toggleTeamPlayer(p.id, "B")}
-                    className={cn(
-                      "min-h-10 rounded-md border px-2.5 text-xs font-semibold transition-colors",
-                      teamBIds.includes(p.id)
-                        ? "border-navy-800 bg-navy-800 text-white"
-                        : "border-rule bg-surface text-ink hover:border-navy-700"
-                    )}
-                  >
-                    {p.displayName}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="min-w-[230px] flex-1 sm:max-w-xs">
-              <PlayerCombobox
-                label="MVP del partido (opcional)"
-                options={mvpOptions}
-                value={mvpId}
-                onChange={setMvpId}
-                placeholder="Sin MVP asignado aún"
-                searchPlaceholder="Buscar jugador del partido..."
-              />
-            </div>
-
             <button
               type="submit"
-              disabled={
-                isPending || teamAIds.length === 0 || teamBIds.length === 0
-              }
-              className="min-h-11 rounded-md bg-pitch-800 px-5 text-sm font-semibold text-white transition-colors hover:bg-pitch-900 disabled:opacity-40"
+              disabled={isPending || !mDate.trim()}
+              className="min-h-11 rounded-md bg-leather-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-leather-700 disabled:opacity-40"
             >
-              {isPending ? "Guardando..." : "Guardar Partido"}
+              {isPending ? "Programando..." : "Programar Próximo Partido"}
             </button>
           </div>
-          {(teamAIds.length === 0 || teamBIds.length === 0) && (
-            <p className="text-xs text-ink-muted">
-              Seleccioná al menos un jugador en Equipo A y uno en Equipo B para
-              habilitar el guardado.
-            </p>
-          )}
-        </div>
+        ) : (
+          <>
+            <div className="space-y-3 rounded-md bg-paper p-3">
+              {/* Live scoreboard preview strip */}
+              <div
+                aria-live="polite"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-rule bg-surface px-3 py-2"
+              >
+                <div className="font-display flex items-center gap-2 text-base font-extrabold tracking-wide tabular-nums sm:text-lg">
+                  <span className="text-pitch-800">Equipo A</span>
+                  <span className="inline-flex min-w-7 items-center justify-center rounded-sm bg-pitch-800 px-1.5 py-0.5 text-white">
+                    {quickScoreSummary.displayA}
+                  </span>
+                  <span className="text-ink-muted">–</span>
+                  <span className="inline-flex min-w-7 items-center justify-center rounded-sm bg-navy-800 px-1.5 py-0.5 text-white">
+                    {quickScoreSummary.displayB}
+                  </span>
+                  <span className="text-navy-800">Equipo B</span>
+                </div>
+                <span
+                  className={cn(
+                    "text-xs font-bold uppercase tracking-wider",
+                    quickScoreSummary.verdictTone
+                  )}
+                >
+                  {quickScoreSummary.verdict}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-end gap-4">
+                <div>
+                  <label
+                    htmlFor={`${idPrefix}-quick-score-a`}
+                    className="block text-xs font-bold uppercase tracking-wider text-pitch-800"
+                  >
+                    Goles Eq. A
+                  </label>
+                  <div className="mt-1 flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => stepQuickScore(mScoreA, -1, setMScoreA)}
+                      aria-label="Restar gol a Equipo A"
+                      className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-rule bg-surface text-ink hover:border-pitch-700 hover:bg-pitch-50"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <input
+                      id={`${idPrefix}-quick-score-a`}
+                      type="number"
+                      min={0}
+                      value={mScoreA}
+                      onChange={(e) => setMScoreA(e.target.value)}
+                      className="font-display min-h-10 w-16 rounded-md border border-rule bg-surface px-2 text-center text-lg font-bold tabular-nums text-ink"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => stepQuickScore(mScoreA, 1, setMScoreA)}
+                      aria-label="Sumar gol a Equipo A"
+                      className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-rule bg-surface text-ink hover:border-pitch-700 hover:bg-pitch-50"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label
+                    htmlFor={`${idPrefix}-quick-score-b`}
+                    className="block text-xs font-bold uppercase tracking-wider text-navy-800"
+                  >
+                    Goles Eq. B
+                  </label>
+                  <div className="mt-1 flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => stepQuickScore(mScoreB, -1, setMScoreB)}
+                      aria-label="Restar gol a Equipo B"
+                      className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-rule bg-surface text-ink hover:border-navy-700 hover:bg-navy-50"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <input
+                      id={`${idPrefix}-quick-score-b`}
+                      type="number"
+                      min={0}
+                      value={mScoreB}
+                      onChange={(e) => setMScoreB(e.target.value)}
+                      className="font-display min-h-10 w-16 rounded-md border border-rule bg-surface px-2 text-center text-lg font-bold tabular-nums text-ink"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => stepQuickScore(mScoreB, 1, setMScoreB)}
+                      aria-label="Sumar gol a Equipo B"
+                      className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-rule bg-surface text-ink hover:border-navy-700 hover:bg-navy-50"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+                <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium text-ink">
+                  <input
+                    type="checkbox"
+                    checked={mCountsLeague}
+                    onChange={(e) => setMCountsLeague(e.target.checked)}
+                    className="h-4 w-4 accent-pitch-800"
+                  />
+                  Suma en Tabla Anual
+                </label>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <PlayerCombobox
+                  label="Buscar y sumar/quitar en Equipo A"
+                  options={teamAOptions}
+                  value={teamASearch}
+                  onChange={(id) => {
+                    setTeamASearch(id);
+                    toggleTeamPlayer(id, "A");
+                  }}
+                  placeholder="Buscar jugador para Equipo A..."
+                  searchPlaceholder="Buscar jugador..."
+                />
+                <PlayerCombobox
+                  label="Buscar y sumar/quitar en Equipo B"
+                  options={teamBOptions}
+                  value={teamBSearch}
+                  onChange={(id) => {
+                    setTeamBSearch(id);
+                    toggleTeamPlayer(id, "B");
+                  }}
+                  placeholder="Buscar jugador para Equipo B..."
+                  searchPlaceholder="Buscar jugador..."
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-md border border-pitch-200 bg-pitch-50/40 p-3">
+                  <p className="font-display mb-2 text-base font-bold text-pitch-800">
+                    Equipo A ({teamAIds.length})
+                  </p>
+                  <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto">
+                    {players.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        aria-pressed={teamAIds.includes(p.id)}
+                        onClick={() => toggleTeamPlayer(p.id, "A")}
+                        className={cn(
+                          "min-h-10 rounded-md border px-2.5 text-xs font-semibold transition-colors",
+                          teamAIds.includes(p.id)
+                            ? "border-pitch-800 bg-pitch-800 text-white"
+                            : "border-rule bg-surface text-ink hover:border-pitch-700"
+                        )}
+                      >
+                        {p.displayName}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-md border border-navy-100 bg-navy-50/40 p-3">
+                  <p className="font-display mb-2 text-base font-bold text-navy-800">
+                    Equipo B ({teamBIds.length})
+                  </p>
+                  <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto">
+                    {players.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        aria-pressed={teamBIds.includes(p.id)}
+                        onClick={() => toggleTeamPlayer(p.id, "B")}
+                        className={cn(
+                          "min-h-10 rounded-md border px-2.5 text-xs font-semibold transition-colors",
+                          teamBIds.includes(p.id)
+                            ? "border-navy-800 bg-navy-800 text-white"
+                            : "border-rule bg-surface text-ink hover:border-navy-700"
+                        )}
+                      >
+                        {p.displayName}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="min-w-[230px] flex-1 sm:max-w-xs">
+                  <PlayerCombobox
+                    label="MVP del partido (opcional)"
+                    options={mvpOptions}
+                    value={mvpId}
+                    onChange={setMvpId}
+                    placeholder="Sin MVP asignado aún"
+                    searchPlaceholder="Buscar jugador del partido..."
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={
+                    isPending || teamAIds.length === 0 || teamBIds.length === 0
+                  }
+                  className="min-h-11 rounded-md bg-pitch-800 px-5 text-sm font-semibold text-white transition-colors hover:bg-pitch-900 disabled:opacity-40"
+                >
+                  {isPending ? "Guardando..." : "Guardar Partido"}
+                </button>
+              </div>
+              {(teamAIds.length === 0 || teamBIds.length === 0) && (
+                <p className="text-xs text-ink-muted">
+                  Seleccioná al menos un jugador en Equipo A y uno en Equipo B para
+                  habilitar el guardado.
+                </p>
+              )}
+            </div>
+          </>
+        )}
 
         {feedback && (
           <p
@@ -687,6 +773,10 @@ export function AdminMatchesTab({
         <ul className="max-h-96 divide-y divide-rule overflow-y-auto text-sm">
           {filteredMatches.map((m) => {
             const delKey = `match:${m.id}`;
+            const isUpcomingMatch =
+              m.teamAScore === null &&
+              m.teamBScore === null &&
+              !m.resultOutcome;
             return (
               <li
                 key={m.id}
@@ -700,9 +790,15 @@ export function AdminMatchesTab({
                   <span className="text-ink-muted">
                     · {formatDateEs(m.matchDate)} ·{" "}
                   </span>
-                  <span className="font-display text-base font-bold text-pitch-800">
-                    {m.teamAScore ?? "—"}–{m.teamBScore ?? "—"}
-                  </span>
+                  {isUpcomingMatch ? (
+                    <span className="inline-flex items-center rounded-sm border border-leather-500/45 bg-leather-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-leather-700">
+                      Próximo
+                    </span>
+                  ) : (
+                    <span className="font-display text-base font-bold text-pitch-800">
+                      {m.teamAScore ?? "—"}–{m.teamBScore ?? "—"}
+                    </span>
+                  )}
                   {m.votingStatus === "open" && (
                     <span className="ml-2 inline-flex items-center gap-1 rounded-sm border border-pitch-700/40 bg-pitch-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-pitch-800">
                       Votación abierta
@@ -710,34 +806,36 @@ export function AdminMatchesTab({
                   )}
                 </span>
                 <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => handleToggleVoting(m)}
-                    className={cn(
-                      "inline-flex min-h-10 items-center gap-1 rounded-md border px-2.5 text-xs font-bold transition-colors disabled:opacity-50",
-                      m.votingStatus === "open"
-                        ? "border-leather-600 bg-leather-600 text-white hover:bg-leather-700"
-                        : "border-rule bg-paper text-ink hover:border-pitch-700 hover:bg-pitch-50"
-                    )}
-                    title={
-                      m.votingStatus === "open"
-                        ? "Cerrar votación y publicar resultados"
-                        : "Abrir votación post-partido"
-                    }
-                  >
-                    {m.votingStatus === "open" ? (
-                      <>
-                        <Lock className="h-3.5 w-3.5" />
-                        Cerrar voto
-                      </>
-                    ) : (
-                      <>
-                        <LockOpen className="h-3.5 w-3.5" />
-                        Abrir voto
-                      </>
-                    )}
-                  </button>
+                  {!isUpcomingMatch && (
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => handleToggleVoting(m)}
+                      className={cn(
+                        "inline-flex min-h-10 items-center gap-1 rounded-md border px-2.5 text-xs font-bold transition-colors disabled:opacity-50",
+                        m.votingStatus === "open"
+                          ? "border-leather-600 bg-leather-600 text-white hover:bg-leather-700"
+                          : "border-rule bg-paper text-ink hover:border-pitch-700 hover:bg-pitch-50"
+                      )}
+                      title={
+                        m.votingStatus === "open"
+                          ? "Cerrar votación y publicar resultados"
+                          : "Abrir votación post-partido"
+                      }
+                    >
+                      {m.votingStatus === "open" ? (
+                        <>
+                          <Lock className="h-3.5 w-3.5" />
+                          Cerrar voto
+                        </>
+                      ) : (
+                        <>
+                          <LockOpen className="h-3.5 w-3.5" />
+                          Abrir voto
+                        </>
+                      )}
+                    </button>
+                  )}
                   {isAdmin && (
                     <button
                       type="button"

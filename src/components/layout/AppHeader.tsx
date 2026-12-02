@@ -64,11 +64,11 @@ export function AppHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b-2 border-gold-500 bg-pitch-800 text-paper">
-      <div className="mx-auto flex h-15 max-w-7xl items-center justify-between gap-2 px-3 sm:px-5 lg:px-6">
-        <div className="flex min-w-0 items-center gap-3 lg:gap-5 xl:gap-6">
+      <div className="mx-auto flex h-15 max-w-7xl items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-5 lg:px-6">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:gap-5 xl:gap-6">
           <Link
             href="/"
-            className="group flex min-h-11 shrink-0 items-center gap-1.5 rounded-md focus-visible:outline-gold-400 sm:gap-2"
+            className="group flex min-h-11 min-w-0 items-center gap-1.5 overflow-hidden rounded-md focus-visible:outline-gold-400 sm:shrink-0 sm:gap-2"
           >
             <img
               src="/assets/Logo.svg"
@@ -77,14 +77,14 @@ export function AppHeader({
               height={36}
               className="h-7 w-7 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105 sm:h-9 sm:w-9"
             />
-            <span className="font-display whitespace-nowrap text-lg font-extrabold tracking-wide text-white sm:text-xl lg:text-2xl">
+            <span className="font-display truncate text-base font-extrabold tracking-wide text-white sm:text-xl lg:text-2xl">
               LOLONMEBOL
             </span>
           </Link>
 
           <nav
             aria-label="Navegación de escritorio"
-            className="hidden items-center gap-0.5 md:flex lg:gap-1"
+            className="hidden items-center gap-0.5 lg:flex lg:gap-1"
           >
             {DESKTOP_NAV.map(({ href, label, soon }) => {
               const isActive =
@@ -117,7 +117,7 @@ export function AppHeader({
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:gap-2">
           <InstallAppButton />
           <AnthemPlayer />
           <ThemeSwitcher initialTheme={initialTheme} />
@@ -127,7 +127,7 @@ export function AppHeader({
             aria-label={isAuthenticated ? `Mi Perfil (${profileLabel})` : "Mi Perfil"}
             aria-current={isPerfilActive ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-md border px-2 text-xs font-semibold transition-colors lg:px-2.5",
+              "inline-flex min-h-10 min-w-9 items-center justify-center gap-1.5 rounded-md border px-1.5 text-xs font-semibold transition-colors sm:min-w-10 sm:px-2 lg:px-2.5",
               isPerfilActive
                 ? "border-gold-400 bg-gold-500/20 text-gold-400"
                 : isAuthenticated
@@ -136,7 +136,7 @@ export function AppHeader({
             )}
           >
             <UserCircle2 className="h-4 w-4 shrink-0" />
-            <span className="hidden max-w-[6.5rem] truncate lg:inline xl:max-w-[8.5rem]">
+            <span className="hidden max-w-[6.5rem] truncate xl:inline xl:max-w-[8.5rem]">
               {profileLabel}
             </span>
             <ActionLinkPendingDot />
@@ -148,14 +148,14 @@ export function AppHeader({
               aria-label="Panel de Administración"
               aria-current={isAdminActive ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-md border px-2 text-xs font-semibold transition-colors lg:px-2.5 xl:px-3",
+                "inline-flex min-h-10 min-w-9 items-center justify-center gap-1.5 rounded-md border px-1.5 text-xs font-semibold transition-colors sm:min-w-10 sm:px-2 lg:px-2.5 xl:px-3",
                 isAdminActive
                   ? "border-leather-500 bg-leather-700 text-white"
                   : "border-white/20 bg-pitch-900/60 text-pitch-50 hover:border-white/35 hover:bg-pitch-900"
               )}
             >
               <Shield className="h-4 w-4 shrink-0" />
-              <span className="hidden lg:inline">Admin</span>
+              <span className="hidden xl:inline">Admin</span>
               <ActionLinkPendingDot />
             </Link>
           )}

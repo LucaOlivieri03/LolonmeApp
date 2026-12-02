@@ -458,7 +458,13 @@ export function PartidosInteractiveView({
                   <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
                     {(() => {
                       const badge = scoreLabel(m);
-                      if (!badge) return null;
+                      if (!badge) {
+                        return (
+                          <span className="rounded-md border border-leather-500/45 bg-leather-50 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-leather-700">
+                            Próximo
+                          </span>
+                        );
+                      }
                       return (
                         <span className="font-display min-w-[3.75rem] rounded-md bg-pitch-800 px-2.5 py-1.5 text-center text-base font-extrabold tracking-wide text-white tabular-nums sm:min-w-[4.25rem] sm:px-3 sm:text-lg">
                           {badge}
