@@ -61,7 +61,7 @@ function CupTieCard({
     >
       <div
         className={cn(
-          "flex items-center justify-between gap-2 px-3 py-2 text-sm",
+          "flex items-center justify-between gap-1.5 px-2.5 py-2 text-sm xl:gap-2 xl:px-3",
           tie.isAWin
             ? isSupercup
               ? "bg-comp-lolonmebol-bg font-bold text-comp-lolonmebol-fg"
@@ -69,7 +69,7 @@ function CupTieCard({
             : "bg-surface text-ink"
         )}
       >
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 xl:gap-2">
           {tie.seedA && (
             <span
               className={cn(
@@ -113,7 +113,7 @@ function CupTieCard({
 
       <div
         className={cn(
-          "flex items-center justify-between gap-2 px-3 py-2 text-sm",
+          "flex items-center justify-between gap-1.5 px-2.5 py-2 text-sm xl:gap-2 xl:px-3",
           tie.isBWin
             ? isSupercup
               ? "bg-comp-lolonmebol-bg font-bold text-comp-lolonmebol-fg"
@@ -121,7 +121,7 @@ function CupTieCard({
             : "bg-surface text-ink"
         )}
       >
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 xl:gap-2">
           {tie.seedB && (
             <span className="font-display inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-surface-subtle text-xs font-bold text-ink-muted">
               {tie.seedB}
@@ -171,7 +171,7 @@ function BracketConnectorColumn({
   return (
     <div
       aria-hidden="true"
-      className="flex w-5 shrink-0 flex-col md:w-7"
+      className="flex w-5 shrink-0 flex-col md:w-6 lg:w-5 xl:w-6"
     >
       {/* Spacer matching round header height so elbows align with tie centers */}
       <div className="mb-3 border-b border-transparent pb-2">
@@ -234,7 +234,7 @@ export function CupBracketView({ ties, editionName }: CupBracketViewProps) {
 
   if (ties.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-rule-strong bg-surface p-8 text-center">
+      <div className="border-y border-dashed border-rule-strong bg-surface p-8 text-center">
         <p className="text-sm font-semibold text-ink">
           Todavía no se generó el cuadro de {editionName}.
         </p>
@@ -274,17 +274,14 @@ export function CupBracketView({ ties, editionName }: CupBracketViewProps) {
 
   return (
     <div className="space-y-3">
-      <div className="pitch-chalk-surface flex flex-wrap items-center justify-between gap-2 rounded-lg border border-pitch-900 px-4 py-3 text-paper">
-        <div className="flex items-center gap-2.5">
-          <Trophy className="h-5 w-5 shrink-0 text-gold-400" aria-hidden="true" />
-          <div>
-            <h2 className="font-display text-xl font-bold tracking-wide text-white">
-              {editionName}
-            </h2>
-            <p className="text-xs text-pitch-100">
-              Eliminación directa ida y vuelta · Ventaja deportiva por tabla en empate global
-            </p>
-          </div>
+      <div className="pitch-chalk-surface flex flex-wrap items-center justify-between gap-2 border-y-2 border-pitch-900 px-4 py-3 text-paper">
+        <div>
+          <h2 className="font-display text-xl font-bold tracking-wide text-white">
+            {editionName}
+          </h2>
+          <p className="text-xs text-pitch-100">
+            Eliminación directa ida y vuelta · Ventaja deportiva por tabla en empate global
+          </p>
         </div>
       </div>
 
@@ -334,7 +331,7 @@ export function CupBracketView({ ties, editionName }: CupBracketViewProps) {
           id={mobilePanelId}
           role="tabpanel"
           aria-labelledby={`${baseId}-tab-${currentMobileRound.round}`}
-          className="rounded-lg border border-rule bg-surface p-3.5"
+          className="border-y-2 border-editorial-rule bg-surface p-3.5"
         >
           <div
             className={cn(
@@ -378,8 +375,8 @@ export function CupBracketView({ ties, editionName }: CupBracketViewProps) {
       </div>
 
       {/* Desktop Horizontal Progression Bracket (sm+) */}
-      <div className="hidden overflow-x-auto rounded-lg border border-rule bg-surface p-4 sm:block">
-        <div className="flex min-w-max items-stretch lg:min-w-0">
+      <div className="hidden overflow-x-auto border-y-2 border-editorial-rule bg-surface p-3.5 sm:block lg:p-4">
+        <div className="flex min-w-max items-stretch lg:w-full lg:min-w-0">
           {activeRounds.map(({ round, ties: roundTies }, roundIdx) => {
             const isSupercup = round === "lolonmebol";
             const isFinal = round === "final";
@@ -390,7 +387,7 @@ export function CupBracketView({ ties, editionName }: CupBracketViewProps) {
                 key={round}
                 className="flex items-stretch lg:min-w-0 lg:flex-1"
               >
-                <div className="flex w-52 shrink-0 flex-col lg:min-w-0 lg:flex-1">
+                <div className="flex w-48 shrink-0 flex-col lg:w-auto lg:min-w-0 lg:flex-1 lg:shrink">
                   <div
                     className={cn(
                       "mb-3 flex items-center justify-between border-b pb-2",

@@ -2,7 +2,15 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { Shield, UserCircle2 } from "lucide-react";
+import {
+  BarChart3,
+  BookOpen,
+  CalendarDays,
+  Home,
+  Shield,
+  UserCircle2,
+} from "lucide-react";
+import { SoccerBallIcon } from "@/components/icons/SoccerBallIcon";
 import type { PlayerRole } from "@/lib/types/domain";
 import { cn } from "@/lib/utils";
 import { AnthemPlayer } from "./AnthemPlayer";
@@ -32,12 +40,11 @@ function ActionLinkPendingDot() {
 }
 
 const DESKTOP_NAV = [
-  { href: "/", label: "Inicio", soon: false },
-  { href: "/partidos", label: "Partidos", soon: false },
-  { href: "/stats", label: "Stats", soon: false },
-  { href: "/calendario", label: "Calendario", soon: false },
-  { href: "/reglas", label: "Reglas", soon: false },
-  { href: "/blog", label: "Blog", soon: true },
+  { href: "/", label: "Inicio", icon: Home },
+  { href: "/partidos", label: "Partidos", icon: SoccerBallIcon },
+  { href: "/stats", label: "Stats", icon: BarChart3 },
+  { href: "/calendario", label: "Calendario", icon: CalendarDays },
+  { href: "/reglas", label: "Reglas", icon: BookOpen },
 ];
 
 export interface AppHeaderProps {
@@ -51,7 +58,7 @@ export function AppHeader({
   role = "guest",
   displayName = null,
   isAuthenticated = false,
-  initialTheme = "estadio",
+  initialTheme = "diario",
 }: AppHeaderProps) {
   const pathname = usePathname();
   const isAdminActive = pathname.startsWith("/admin");
@@ -65,20 +72,20 @@ export function AppHeader({
   return (
     <header className="sticky top-0 z-40 border-b-2 border-gold-500 bg-pitch-800 text-paper">
       <div className="mx-auto flex h-15 max-w-7xl items-center justify-between gap-2 px-3 sm:px-5 lg:px-6">
-        <div className="flex min-w-0 items-center gap-3 lg:gap-5 xl:gap-6">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4 lg:gap-6">
           <Link
             href="/"
-            className="group flex min-h-11 shrink-0 items-center gap-1.5 rounded-md focus-visible:outline-gold-400 sm:gap-2"
+            className="group flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm focus-visible:outline-gold-400 sm:gap-2"
           >
             <img
               src="/assets/Logo.svg"
               alt="Escudo oficial LOLONMEBOL"
-              width={36}
-              height={36}
-              className="h-7 w-7 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105 sm:h-9 sm:w-9"
+              width={32}
+              height={32}
+              className="h-6 w-6 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105 sm:h-8 sm:w-8"
             />
-            <span className="font-display whitespace-nowrap text-lg font-extrabold tracking-wide text-white sm:text-xl lg:text-2xl">
-              LOLONMEBOL
+            <span className="font-display whitespace-nowrap text-lg font-extrabold tracking-wide text-white sm:text-2xl">
+              LOLONMEAPP
             </span>
           </Link>
 
@@ -86,29 +93,33 @@ export function AppHeader({
             aria-label="Navegación de escritorio"
             className="hidden items-center gap-0.5 md:flex lg:gap-1"
           >
-            {DESKTOP_NAV.map(({ href, label, soon }) => {
+            {DESKTOP_NAV.map(({ href, label, icon: Icon }) => {
               const isActive =
                 href === "/" ? pathname === "/" : pathname.startsWith(href);
               return (
                 <Link
                   key={href}
                   href={href}
+                  title={label}
+                  aria-label={label}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "relative inline-flex h-15 items-center gap-1 whitespace-nowrap px-2 text-sm font-semibold transition-colors lg:px-2.5 xl:px-3",
+                    "relative inline-flex h-15 min-w-10 items-center justify-center gap-1.5 whitespace-nowrap px-2 text-sm font-semibold transition-colors lg:px-2.5 xl:px-3",
                     isActive
                       ? "text-white"
                       : "text-pitch-100/80 hover:text-white"
                   )}
                 >
-                  <span>{label}</span>
-                  {soon && (
-                    <span className="rounded-sm border border-gold-400/40 bg-pitch-900/80 px-1 py-px text-[9px] font-bold tracking-wider text-gold-400 uppercase">
-                      Pronto
-                    </span>
-                  )}
+                  <Icon
+                    className={cn(
+                      "h-4 w-4 shrink-0",
+                      isActive && "text-gold-400"
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="hidden lg:inline">{label}</span>
                   {isActive && (
-                    <span className="absolute inset-x-2 bottom-0 h-1 bg-leather-500" />
+                    <span className="absolute inset-x-2 bottom-0 h-0.5 bg-gold-400" />
                   )}
                   <NavLinkPendingIndicator />
                 </Link>
@@ -117,8 +128,10 @@ export function AppHeader({
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
-          <InstallAppButton />
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div className="hidden xl:block">
+            <InstallAppButton />
+          </div>
           <AnthemPlayer />
           <ThemeSwitcher initialTheme={initialTheme} />
           <Link
@@ -127,7 +140,7 @@ export function AppHeader({
             aria-label={isAuthenticated ? `Mi Perfil (${profileLabel})` : "Mi Perfil"}
             aria-current={isPerfilActive ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-md border px-2 text-xs font-semibold transition-colors lg:px-2.5",
+              "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-sm border px-2 text-xs font-semibold transition-colors xl:px-2.5",
               isPerfilActive
                 ? "border-gold-400 bg-gold-500/20 text-gold-400"
                 : isAuthenticated
@@ -136,7 +149,7 @@ export function AppHeader({
             )}
           >
             <UserCircle2 className="h-4 w-4 shrink-0" />
-            <span className="hidden max-w-[6.5rem] truncate lg:inline xl:max-w-[8.5rem]">
+            <span className="hidden max-w-[6.5rem] truncate xl:inline">
               {profileLabel}
             </span>
             <ActionLinkPendingDot />
@@ -148,14 +161,14 @@ export function AppHeader({
               aria-label="Panel de Administración"
               aria-current={isAdminActive ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-md border px-2 text-xs font-semibold transition-colors lg:px-2.5 xl:px-3",
+                "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-sm border px-2 text-xs font-semibold transition-colors xl:px-2.5",
                 isAdminActive
                   ? "border-leather-500 bg-leather-700 text-white"
                   : "border-white/20 bg-pitch-900/60 text-pitch-50 hover:border-white/35 hover:bg-pitch-900"
               )}
             >
               <Shield className="h-4 w-4 shrink-0" />
-              <span className="hidden lg:inline">Admin</span>
+              <span className="hidden xl:inline">Admin</span>
               <ActionLinkPendingDot />
             </Link>
           )}

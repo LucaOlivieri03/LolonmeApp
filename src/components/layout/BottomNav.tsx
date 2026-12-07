@@ -2,7 +2,8 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, BookOpen, CalendarDays, Home, Trophy } from "lucide-react";
+import { BarChart3, BookOpen, CalendarDays, Home } from "lucide-react";
+import { SoccerBallIcon } from "@/components/icons/SoccerBallIcon";
 import { cn } from "@/lib/utils";
 
 function BottomNavPendingIndicator() {
@@ -18,7 +19,7 @@ function BottomNavPendingIndicator() {
 
 const NAV_ITEMS = [
   { href: "/", label: "Inicio", icon: Home },
-  { href: "/partidos", label: "Partidos", icon: Trophy },
+  { href: "/partidos", label: "Partidos", icon: SoccerBallIcon },
   { href: "/stats", label: "Stats", icon: BarChart3 },
   { href: "/calendario", label: "Calendario", icon: CalendarDays },
   { href: "/reglas", label: "Reglas", icon: BookOpen },

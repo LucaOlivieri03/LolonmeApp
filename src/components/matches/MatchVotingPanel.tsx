@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Award,
   CheckCircle2,
   Eye,
   Lock,
@@ -172,11 +171,10 @@ export function MatchVotingPanel({
   };
 
   return (
-    <section className="mt-4 rounded-lg border border-rule bg-surface p-3.5 sm:p-4">
+    <section className="mt-4 border-t-2 border-editorial-rule pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-display flex items-center gap-1.5 text-base font-bold uppercase tracking-wider text-ink">
-            <Award className="h-4 w-4 text-leather-600" />
+          <h3 className="font-display text-base font-bold uppercase tracking-wider text-ink">
             Votación post-partido
           </h3>
           {isOpen ? (
@@ -273,7 +271,7 @@ export function MatchVotingPanel({
             ).map(({ label, players }) => (
               <div
                 key={label}
-                className="rounded-md border border-rule bg-paper p-2.5"
+                className="border-t border-rule bg-surface p-3"
               >
                 <p className="font-display mb-2 text-xs font-bold uppercase tracking-wider text-ink-muted">
                   {label}
@@ -350,7 +348,7 @@ export function MatchVotingPanel({
 
       {/* OPEN VOTING: NON-PARTICIPANT OR GUEST */}
       {isOpen && !summary.canViewerVote && (
-        <div className="mt-3 rounded-md border border-rule bg-paper px-3 py-2.5 text-xs text-ink-muted">
+        <div className="mt-3 border-y border-rule bg-surface px-3 py-2.5 text-xs text-ink-muted">
           {!viewerPlayerId ? (
             <span>
               ¿Jugaste este partido?{" "}
@@ -380,8 +378,11 @@ export function MatchVotingPanel({
               cerrar)
             </p>
           )}
-          <div className="overflow-x-auto rounded-md border border-rule">
+          <div className="overflow-x-auto border-y-2 border-editorial-rule bg-surface">
             <table className="w-full text-left text-xs">
+              <caption className="sr-only">
+                Resultados de la votación post-partido
+              </caption>
               <thead className="border-b border-rule bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                 <tr>
                   <th scope="col" className="px-3 py-2">Jugador</th>
@@ -440,7 +441,7 @@ export function MatchVotingPanel({
                   {summary.transparentBallots.map((ballot) => (
                     <div
                       key={ballot.voterPlayerId}
-                      className="rounded-md border border-rule bg-paper p-2.5 text-xs"
+                      className="border-t border-rule bg-surface p-2.5 text-xs"
                     >
                       <div className="mb-1.5 flex items-center justify-between gap-2 border-b border-rule/70 pb-1">
                         <span className="font-bold text-ink">

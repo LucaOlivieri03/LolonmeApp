@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { BarChart3, BookOpen, Star, Trophy } from "lucide-react";
+import { BarChart3, Star, Trophy } from "lucide-react";
 import {
   ReglasInteractiveShell,
   type ReglasSectionKey,
@@ -95,8 +95,11 @@ export default function ReglasPage() {
           <p className="mb-1.5 text-right text-xs font-medium text-ink-muted sm:hidden">
             Deslizá la tabla →
           </p>
-          <div className="overflow-x-auto border-y border-rule">
+          <div className="overflow-x-auto border-y-2 border-editorial-rule bg-surface">
             <table className="w-full min-w-[540px] border-collapse text-left text-sm">
+              <caption className="sr-only">
+                Estructura de competencias y eventos de la temporada
+              </caption>
               <thead>
                 <tr className="border-b border-rule bg-surface-subtle text-xs font-bold text-ink">
                   <th scope="col" className="px-3.5 py-2.5">Competencia / Evento</th>
@@ -190,8 +193,11 @@ export default function ReglasPage() {
             <p className="mb-1.5 text-right text-xs font-medium text-ink-muted sm:hidden">
               Deslizá la tabla →
             </p>
-            <div className="overflow-x-auto border-y border-rule">
+            <div className="overflow-x-auto border-y-2 border-editorial-rule bg-surface">
               <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+                <caption className="sr-only">
+                  Tabla de puntos por resultado y rol del jugador
+                </caption>
                 <thead>
                   <tr className="border-b border-rule bg-surface-subtle text-xs font-bold text-ink">
                     <th scope="col" className="px-3.5 py-2.5">Tipo de partido</th>
@@ -657,8 +663,11 @@ export default function ReglasPage() {
               PJ en la tabla de Liga durante su cruce, toda su actuación
               individual sí cuenta para el laboratorio estadístico:
             </p>
-            <div className="overflow-x-auto rounded-sm bg-surface">
+            <div className="overflow-x-auto border-y-2 border-editorial-rule bg-surface">
               <table className="w-full border-collapse text-left text-xs">
+                <caption className="sr-only">
+                  Impacto de los capitanes de Copa en estadísticas
+                </caption>
                 <thead>
                   <tr className="border-b border-rule bg-surface-subtle font-bold text-ink">
                     <th scope="col" className="px-3 py-2">Métrica registrada</th>
@@ -803,11 +812,10 @@ export default function ReglasPage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <header className="pitch-chalk-surface overflow-hidden rounded-lg border border-pitch-900 text-paper">
+      <header className="pitch-chalk-surface overflow-hidden border-y-2 border-pitch-900 text-paper">
         <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
           <div className="space-y-1">
-            <h1 className="font-display flex items-center gap-2.5 text-2xl font-extrabold tracking-wide text-white sm:text-3xl">
-              <BookOpen className="h-6 w-6 shrink-0 text-gold-400" />
+            <h1 className="font-display text-2xl font-extrabold tracking-wide text-white sm:text-3xl">
               Reglamento Oficial · LOLONMEBOL
             </h1>
             <p className="max-w-2xl text-sm text-pitch-100">

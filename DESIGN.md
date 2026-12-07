@@ -79,11 +79,11 @@ components:
 
 ## Overview
 
-**Creative North Star: "Boletín Oficial de Federación en Cancha"**
+**Creative North Star: "Almanaque Editorial de Federación en Cancha"**
 
-LolonmeApp treats an amateur friends' football league with the structural authority of a South American football federation matchday dossier grounded on the pitch. Rather than floating shadowed SaaS cards on generic gray backgrounds, the interface rests on crisp technical ivory paper divided by `1px` architectural hairlines, anchored by a committed Federation Pitch Green shell with subtle chalk-line geometry (center-circle arcs and halfway rules) and Tournament Gold trims.
+LolonmeApp treats an amateur friends' football league with the structural authority of a South American football federation matchday almanac grounded on the pitch. Rather than floating shadowed SaaS cards on generic gray backgrounds, the interface rests on crisp warm editorial paper (`#f5f2ea`) divided by `2px` editorial ink rules and `1px` architectural hairlines, anchored by a committed Federation Pitch Green masthead (`LOLONMEAPP`) and Tournament Gold trims.
 
-Information density and one-handed post-match speed govern every layout decision. Standings rise immediately above the fold on mobile with a sticky player column, Cup rounds flow horizontally with visual connectors, and every interactive target respects comfortable thumb ergonomics. Generic corporate dashboards, neon esports tropes, and nested card stacks are explicitly rejected.
+Information density and one-handed post-match speed govern every layout decision. Standings rise immediately above the fold on mobile with a 1-tap `Posiciones | Rendimiento` column toggle (zero horizontal scroll), Cup rounds flow horizontally with visual connectors, and every interactive target respects comfortable thumb ergonomics. Generic corporate dashboards, neon mint dark themes, and nested card stacks are explicitly rejected.
 
 **Key Characteristics:**
 - Committed Federation Pitch Green (`#0a4a28`) header and matchday strips with subtle white chalk-line geometry (`.pitch-chalk-surface`).
@@ -109,7 +109,7 @@ The palette pairs warm technical ivory paper with deep federation pitch green, w
 - **Referee Crimson** (`#c4202b`): Strictly reserved for title-tiebreaker alerts, negative H2H (`V − D`) bars, expenses in Pozo, and destructive delete confirmations.
 
 ### Themes & Neutrals
-- **Active Theme Switcher (`estadio` default | `salvia` | `diario`):** Persisted SSR via `lolonme-theme` cookie with zero-FOUC. **Estadio Nocturno** (`#0b1410` canvas / `#122019` surface / `#f1efe6` ink) is the default night-pitch theme; **Salvia** (`#dce6df` / `#f7f5ee`) and **Diario** (`#e6e0d0` / `#f6f2e7`) offer daylight paper alternatives. Modal/sheet scrims always use dark `bg-black/*` (never `bg-ink/*`) so dark themes stay dark.
+- **Active Theme Switcher (`diario` default | `salvia` | `estadio`):** Persisted SSR via `lolonme-theme` cookie with zero-FOUC. **Diario** (`#f5f2ea` warm paper / `#fbf9f3` surface / `#121914` ink) is the default editorial theme; **Salvia** (`#e3ebe5` / `#f8faf8`) offers a cool sage paper alternative; **Estadio** (`#111210` warm charcoal / `#181a17` surface / `#ede9df` bone ink / `#e0ad38` brass accent) offers a dark night edition without neon mint. Modal/sheet scrims always use dark `bg-black/*` (never `bg-ink/*`) so dark themes stay dark.
 - **Ivory Paper** (`#f6f5f0`): Base `:root` light canvas and recessed form fields.
 - **Dossier Surface** (`#ffffff`): Light tables, ledgers, and primary work containers.
 - **Ledger Subtle** (`#efece3`): Table header bands and subtle zebra/secondary pills.
@@ -140,8 +140,8 @@ The palette pairs warm technical ivory paper with deep federation pitch green, w
 
 ## Components
 
-- **AppHeader:** Sticky `60px` Federation Pitch Green bar with `2px` Tournament Gold bottom border, clean circular `Logo.svg` crest, `Barlow Condensed` wordmark, inline desktop nav, `AnthemPlayer`, and Admin button.
-- **StandingsTable:** Scrollable ledger with sticky `#` and `Jugador` columns, dorsal qualification badges (Gold `#1`, Pitch `#2–7`, soft Gold `#8–9`), tabular `Barlow Condensed` points, and crisp legend.
+- **AppHeader:** Sticky `60px` Federation Pitch Green bar (`max-w-5xl` aligned) with `2px` Tournament Gold bottom border, clean circular `Logo.svg` crest, `Barlow Condensed` `LOLONMEAPP` wordmark, inline desktop nav, `AnthemPlayer`, `ThemeSwitcher`, and `Perfil`/`Admin` actions.
+- **StandingsTable:** Unboxed `border-y-2` editorial ledger with sticky `<thead>`, flush-left `4px` zone rails (Gold `#1`, Pitch `#2–7`, Leather `#8–9` matching cutlines & legend), tonal `Pts` column, sortable headers, logged-in `Vos` row highlight, and a 1-tap mobile `Posiciones | Rendimiento` toggle with zero horizontal scroll.
 - **CupBracketView:** Horizontal progression bracket (`Fase Previa → Cuartos → Semis → Final → Final LOLONMEBOL`) with inter-round connector stubs and elevated styling for `Final LOLONMEBOL`.
 - **Interactive Controls:** Minimum `40px–44px` (`min-h-10` / `min-h-11`) touch targets everywhere; two-step inline confirmation for all destructive deletions.
 - **Browser Surfaces:** Custom `::selection` (`#0a4a28` / `#f6f5f0`), Leather Orange `caret-color` and `:focus-visible` outlines, themed thin scrollbars.
