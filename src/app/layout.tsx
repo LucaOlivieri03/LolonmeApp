@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "LOLONMEBOL",
+    title: "LOLONMEAPP",
   },
 };
 
@@ -62,7 +62,7 @@ export default async function RootLayout({
   const activeTheme: ThemeKey =
     rawTheme && VALID_THEMES.has(rawTheme as ThemeKey)
       ? (rawTheme as ThemeKey)
-      : "estadio";
+      : "diario";
 
   return (
     <html

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, PlusCircle, UserPlus, Wallet, X } from "lucide-react";
+import { PlusCircle, UserPlus, X } from "lucide-react";
 import { PlayerCombobox } from "@/components/tournament/PlayerCombobox";
 import { computeFundSummary, resolveDefaultSeasonId } from "@/lib/engine";
 import type {
@@ -369,18 +369,15 @@ export function AdminPozoTab({
     : null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-start gap-2.5">
-          <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-pitch-700" />
-          <div>
-            <h2 className="font-display text-xl font-bold tracking-wide text-ink">
-              Pozo y Premios (Exclusivo Admin)
-            </h2>
-            <p className="text-xs text-ink-muted">
-              Cuota configurable por mes · Saldo automático en ARS
-            </p>
-          </div>
+        <div>
+          <h2 className="font-display text-xl font-bold tracking-wide text-ink">
+            Pozo y Premios (Exclusivo Admin)
+          </h2>
+          <p className="text-xs text-ink-muted">
+            Cuota configurable por mes · Saldo automático en ARS
+          </p>
         </div>
         <div className="flex gap-1.5" role="group" aria-label="Temporada del Pozo">
           {sortedSeasons.map((s) => (
@@ -425,7 +422,7 @@ export function AdminPozoTab({
       )}
 
       {/* Unified Financial Ledger Strip */}
-      <dl className="grid grid-cols-2 divide-x divide-y divide-rule overflow-hidden rounded-lg border border-rule bg-surface sm:grid-cols-4 sm:divide-y-0">
+      <dl className="grid grid-cols-2 divide-x divide-y divide-rule border-y-2 border-editorial-rule bg-surface sm:grid-cols-4 sm:divide-y-0">
         <div className="px-4 py-3">
           <dt className="text-xs font-semibold text-ink-muted">
             Cuotas Recaudadas
@@ -457,10 +454,10 @@ export function AdminPozoTab({
       </dl>
 
       {/* Federation Control Bar: Filter by Person (PlayerCombobox) & Enroll Player (PlayerCombobox) */}
-      <section className="rounded-lg border border-rule bg-surface">
-        <div className="grid divide-y divide-rule md:grid-cols-2 md:divide-x md:divide-y-0">
+      <section className="border-t border-rule pt-4">
+        <div className="grid gap-6 md:grid-cols-2 md:gap-0 md:divide-x md:divide-rule">
           {/* Left Column: Person Filter using shared PlayerCombobox */}
-          <div className="p-4">
+          <div className="md:pr-5">
             <div className="flex items-end gap-2">
               <div className="min-w-0 flex-1">
                 <PlayerCombobox
@@ -486,7 +483,7 @@ export function AdminPozoTab({
             </div>
 
             {focusedPlayer && focusedDebt && (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-rule bg-paper px-3.5 py-2.5 text-xs">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 bg-surface-subtle px-3.5 py-2.5 text-xs">
                 <div>
                   <span className="font-bold text-ink">
                     {focusedPlayer.displayName}
@@ -518,7 +515,7 @@ export function AdminPozoTab({
           </div>
 
           {/* Right Column: Enroll Existing Player (PlayerCombobox) or Create New */}
-          <div className="p-4">
+          <div className="border-t border-rule pt-4 md:border-t-0 md:pl-5 md:pt-0">
             {!showCreateNew ? (
               <form onSubmit={handleEnrollExisting} className="space-y-2.5">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
@@ -623,110 +620,130 @@ export function AdminPozoTab({
         )}
       </section>
 
-      {/* Monthly Fees & Payment Matrix with sticky month column */}
-      <div className="overflow-x-auto rounded-lg border border-rule bg-surface">
-        <table className="w-full min-w-[640px] border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-rule bg-surface-subtle text-left text-xs font-bold uppercase tracking-wider text-ink-muted">
-              <th
-                scope="col"
-                className="sticky left-0 z-20 border-r border-rule/80 bg-surface-subtle py-3 pl-3.5 pr-3"
-              >
-                Mes
-              </th>
-              <th scope="col" className="py-3 px-2.5">
-                Cuota ($)
-              </th>
-              {visiblePozoPlayers.map((p) => {
-                const st = playerDebtSummary.get(p.id);
-                return (
-                  <th
-                    key={p.id}
-                    scope="col"
-                    className="py-3 px-2 text-center whitespace-nowrap"
-                    title={p.displayName}
-                  >
-                    <span className="block text-ink">{p.displayName}</span>
-                    {st && (
-                      <span
-                        className={cn(
-                          "mt-0.5 block text-[10px] font-semibold normal-case",
-                          st.pendingMonths > 0
-                            ? "text-crimson-600"
-                            : "text-pitch-700"
-                        )}
-                      >
-                        {st.paidMonths}/{months.length}
-                      </span>
-                    )}
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-rule">
-            {months.map((m) => (
-              <tr key={m.id} className="bg-surface hover:bg-pitch-50/40">
-                <td className="sticky left-0 z-10 border-r border-rule/80 bg-surface py-2.5 pl-3.5 pr-3 font-semibold text-ink whitespace-nowrap">
-                  {m.monthLabel}
-                </td>
-                <td className="py-2 px-2.5">
-                  <input
-                    type="number"
-                    min={0}
-                    aria-label={`Cuota ${m.monthLabel}`}
-                    value={feeDrafts[m.id] ?? String(m.feeAmount)}
-                    onChange={(e) =>
-                      setFeeDrafts((prev) => ({
-                        ...prev,
-                        [m.id]: e.target.value,
-                      }))
-                    }
-                    onBlur={() => commitMonthFee(m)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        commitMonthFee(m);
-                      }
-                    }}
-                    className="font-display min-h-10 w-24 rounded-md border border-rule bg-paper px-2.5 text-base font-bold text-ink"
-                  />
-                </td>
+      {/* Monthly Fees & Payment Matrix with pinned Mes & Cuota columns */}
+      <div className="space-y-1.5">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted sm:hidden">
+          Deslizá la planilla para ver todos los jugadores →
+        </p>
+        <div className="overflow-x-auto border-y-2 border-editorial-rule bg-surface">
+          <table className="w-full min-w-[640px] border-collapse text-sm">
+            <caption className="sr-only">
+              Planilla mensual de cuotas del Pozo
+            </caption>
+            <thead>
+              <tr className="border-b border-rule bg-surface-subtle text-left text-xs font-bold uppercase tracking-wider text-ink-muted">
+                <th
+                  scope="col"
+                  className="sticky left-0 z-20 w-28 min-w-28 max-w-28 border-r border-rule/80 bg-surface-subtle py-3 pl-3.5 pr-2"
+                >
+                  Mes
+                </th>
+                <th
+                  scope="col"
+                  className="sticky left-28 z-20 w-28 min-w-28 max-w-28 border-r border-rule-strong/60 bg-surface-subtle py-3 px-2"
+                >
+                  Cuota ($)
+                </th>
                 {visiblePozoPlayers.map((p) => {
-                  const isPaid = paidMap.get(`${m.id}|${p.id}`) ?? false;
+                  const st = playerDebtSummary.get(p.id);
                   return (
-                    <td key={p.id} className="py-1.5 px-1 text-center">
-                      <button
-                        type="button"
-                        aria-pressed={isPaid}
-                        aria-label={`${p.displayName} - ${m.monthLabel}: ${isPaid ? "Pagó" : "Pendiente"}`}
-                        onClick={() => handleTogglePayment(m.id, p.id)}
-                        className={cn(
-                          "inline-flex h-10 w-10 items-center justify-center rounded-md border transition-colors",
-                          isPaid
-                            ? "border-pitch-800 bg-pitch-800 text-white"
-                            : "border-rule bg-paper text-rule-strong hover:border-pitch-700 hover:text-pitch-700"
-                        )}
-                        title={`${p.displayName} - ${m.monthLabel}: ${isPaid ? "Pagó" : "Pendiente"}`}
-                      >
-                        <Check className="h-4 w-4" />
-                      </button>
-                    </td>
+                    <th
+                      key={p.id}
+                      scope="col"
+                      className="py-3 px-2 text-center whitespace-nowrap"
+                      title={p.displayName}
+                    >
+                      <span className="block text-ink">{p.displayName}</span>
+                      {st && (
+                        <span
+                          className={cn(
+                            "mt-0.5 block text-[10px] font-semibold normal-case",
+                            st.pendingMonths > 0
+                              ? "text-crimson-600"
+                              : "text-pitch-700"
+                          )}
+                        >
+                          {st.paidMonths}/{months.length}
+                        </span>
+                      )}
+                    </th>
                   );
                 })}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-rule">
+              {months.map((m) => (
+                <tr key={m.id} className="group bg-surface hover:bg-pitch-50/40">
+                  <td className="sticky left-0 z-10 w-28 min-w-28 max-w-28 border-r border-rule/80 bg-surface py-2.5 pl-3.5 pr-2 font-semibold text-ink whitespace-nowrap">
+                    {m.monthLabel}
+                  </td>
+                  <td className="sticky left-28 z-10 w-28 min-w-28 max-w-28 border-r border-rule-strong/60 bg-surface py-2 px-2">
+                    <input
+                      type="number"
+                      min={0}
+                      aria-label={`Cuota ${m.monthLabel}`}
+                      value={feeDrafts[m.id] ?? String(m.feeAmount)}
+                      onChange={(e) =>
+                        setFeeDrafts((prev) => ({
+                          ...prev,
+                          [m.id]: e.target.value,
+                        }))
+                      }
+                      onBlur={() => commitMonthFee(m)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          commitMonthFee(m);
+                        }
+                      }}
+                      className="font-display min-h-10 w-24 rounded-md border border-rule bg-paper px-2 text-base font-bold text-ink sm:text-sm"
+                    />
+                  </td>
+                  {visiblePozoPlayers.map((p) => {
+                    const isPaid = paidMap.get(`${m.id}|${p.id}`) ?? false;
+                    return (
+                      <td key={p.id} className="py-1.5 px-1 text-center">
+                        <button
+                          type="button"
+                          aria-pressed={isPaid}
+                          aria-label={`${p.displayName} - ${m.monthLabel}: ${isPaid ? "Pagó" : "Pendiente"}`}
+                          onClick={() => handleTogglePayment(m.id, p.id)}
+                          className={cn(
+                            "inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors",
+                            isPaid
+                              ? "bg-pitch-50/70 hover:bg-pitch-100"
+                              : "hover:bg-surface-subtle"
+                          )}
+                          title={`${p.displayName} - ${m.monthLabel}: ${isPaid ? "Pagó" : "Pendiente"}`}
+                        >
+                          {isPaid ? (
+                            <span
+                              className="h-3 w-3 rounded-full bg-pitch-800"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <span
+                              className="h-1.5 w-1.5 rounded-full bg-rule-strong"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Add Expense / Yield */}
       <form
         onSubmit={handleAddTx}
-        className="rounded-lg border border-rule bg-surface p-4"
+        className="border-t-2 border-editorial-rule pt-4"
       >
-        <h3 className="font-display mb-3 flex items-center gap-2 text-lg font-bold tracking-wide text-ink">
-          <PlusCircle className="h-4 w-4 text-pitch-700" />
+        <h3 className="font-display mb-3 text-lg font-bold tracking-wide text-ink">
           Registrar Gasto, Premio o Rendimiento
         </h3>
         <div className="grid gap-2.5 sm:grid-cols-4">

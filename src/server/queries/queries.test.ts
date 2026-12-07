@@ -471,7 +471,12 @@ describe("RSC architectural contract for /, /calendario, /reglas, /blog, /partid
     expect(statsIsland).not.toContain("useTournament");
     expect(statsIsland).not.toContain("@/lib/engine");
     expect(statsIsland).not.toMatch(/from\s+["']recharts["']/);
-    expect(statsIsland).toContain("next/dynamic");
+
+    const statsCharts = fs.readFileSync(
+      path.resolve(process.cwd(), "src/components/stats/StatsCharts.tsx"),
+      "utf8"
+    );
+    expect(statsCharts).not.toMatch(/from\s+["']recharts["']/);
 
     const loginCard = fs.readFileSync(
       path.resolve(process.cwd(), "src/components/profile/LoginCard.tsx"),

@@ -10,11 +10,10 @@ import {
   ChevronUp,
   Hash,
   Pencil,
-  Shield,
   SlidersHorizontal,
-  Trophy,
   X,
 } from "lucide-react";
+import { SoccerBallIcon } from "@/components/icons/SoccerBallIcon";
 import { PlayerCombobox } from "@/components/tournament/PlayerCombobox";
 import { MatchTacticalBoard } from "@/components/matches/MatchTacticalBoard";
 import { MatchVotingPanel } from "@/components/matches/MatchVotingPanel";
@@ -146,8 +145,11 @@ export function PartidosInteractiveView({
     <div className="space-y-5">
       <header className="flex flex-col gap-3 border-b border-rule pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display flex items-center gap-2 text-3xl font-extrabold tracking-wide text-ink">
-            <Trophy className="h-6 w-6 text-pitch-700" />
+          <h1 className="font-display flex items-center gap-2.5 text-3xl font-extrabold tracking-wide text-ink">
+            <SoccerBallIcon
+              className="h-7 w-7 shrink-0 text-pitch-800"
+              aria-hidden="true"
+            />
             Partidos y fechas especiales
           </h1>
           <p className="mt-0.5 text-sm text-ink-muted">
@@ -195,7 +197,7 @@ export function PartidosInteractiveView({
       </header>
 
       {/* Competition Type & Date / MatchNumber Filter Bar */}
-      <div className="space-y-3 rounded-lg border border-rule bg-surface p-3.5">
+      <div className="space-y-3 border-y border-rule bg-surface px-4 py-3.5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div
             className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
@@ -229,7 +231,7 @@ export function PartidosInteractiveView({
             ))}
           </div>
 
-          <div className="flex items-center justify-between gap-2 sm:hidden">
+          <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
             <button
               type="button"
               aria-expanded={filtersOpen}
@@ -271,8 +273,8 @@ export function PartidosInteractiveView({
 
         <div
           className={cn(
-            "gap-3 border-t border-rule pt-3 sm:flex sm:flex-wrap sm:items-end",
-            filtersOpen ? "grid grid-cols-1" : "hidden sm:flex"
+            "gap-3 border-t border-rule pt-3",
+            filtersOpen ? "grid grid-cols-1 sm:flex sm:flex-wrap sm:items-end" : "hidden"
           )}
         >
           <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-end">
@@ -371,7 +373,7 @@ export function PartidosInteractiveView({
 
       {/* Matchday Ledger */}
       {matches.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-rule-strong bg-surface p-8 text-center">
+        <div className="border-y border-dashed border-rule-strong bg-surface p-8 text-center">
           <p className="text-sm font-semibold text-ink">
             No hay partidos para esta combinación de filtros.
           </p>
@@ -397,7 +399,7 @@ export function PartidosInteractiveView({
       ) : (
         <div
           className={cn(
-            "overflow-hidden rounded-lg border border-rule bg-surface divide-y divide-rule transition-opacity",
+            "border-y-2 border-editorial-rule bg-surface divide-y divide-rule transition-opacity",
             isPending && "opacity-70"
           )}
         >
@@ -519,11 +521,10 @@ export function PartidosInteractiveView({
                         <div key={label} className={cn(idx === 1 && "sm:pl-4")}>
                           <h2
                             className={cn(
-                              "font-display mb-2 flex items-center gap-1.5 border-b border-rule pb-1.5 text-base font-bold uppercase tracking-wider",
+                              "font-display mb-2 border-b border-rule pb-1.5 text-base font-bold uppercase tracking-wider",
                               accent
                             )}
                           >
-                            <Shield className="h-4 w-4" />
                             {label} ({list.length})
                           </h2>
                           {list.length === 0 ? (

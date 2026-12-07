@@ -7,20 +7,21 @@ import {
   useTransition,
   type KeyboardEvent,
 } from "react";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
-  BarChart3,
   ChevronDown,
   ChevronUp,
   FlaskConical,
   HelpCircle,
   Star,
-  Swords,
   User,
-  Users,
   X,
 } from "lucide-react";
+import {
+  LabSubgroupChart,
+  RivalsChart,
+  TeammatesChart,
+} from "./StatsCharts";
 import { PlayerCombobox } from "@/components/tournament/PlayerCombobox";
 import type { MatchModality, Season } from "@/lib/types/domain";
 import type {
@@ -30,36 +31,6 @@ import type {
   StatsProfileSummary,
 } from "@/lib/types/view-models";
 import { cn } from "@/lib/utils";
-
-const LabSubgroupChart = dynamic(
-  () => import("./StatsCharts").then((m) => m.LabSubgroupChart),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="mt-4 h-36 w-full animate-pulse rounded-md border border-rule bg-paper" />
-    ),
-  }
-);
-
-const TeammatesChart = dynamic(
-  () => import("./StatsCharts").then((m) => m.TeammatesChart),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-48 w-full animate-pulse rounded-md border border-rule bg-paper" />
-    ),
-  }
-);
-
-const RivalsChart = dynamic(
-  () => import("./StatsCharts").then((m) => m.RivalsChart),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-48 w-full animate-pulse rounded-md border border-rule bg-paper" />
-    ),
-  }
-);
 
 export type StatsTab = "player" | "lab";
 
@@ -428,8 +399,7 @@ export function StatsInteractiveView({
     <div className="space-y-5">
       <header className="flex flex-col gap-3 border-b border-rule pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display flex items-center gap-2 text-3xl font-extrabold tracking-wide text-ink">
-            <BarChart3 className="h-6 w-6 text-pitch-700" />
+          <h1 className="font-display text-3xl font-extrabold tracking-wide text-ink">
             Estadísticas y lab grupal
           </h1>
           <p className="mt-0.5 text-sm text-ink-muted">
@@ -488,7 +458,7 @@ export function StatsInteractiveView({
       {/* Shared Filters */}
       <section
         aria-label="Filtros de estadísticas"
-        className="flex flex-col gap-3 rounded-lg border border-rule bg-surface p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+        className="flex flex-col gap-3 border-y border-rule bg-surface px-4 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
       >
         <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           <span className="mr-1 shrink-0 text-xs font-bold uppercase tracking-wider text-ink-muted">
@@ -594,11 +564,10 @@ export function StatsInteractiveView({
           aria-labelledby="stats-tab-lab"
           className={cn("space-y-4 transition-opacity", isPending && "opacity-70")}
         >
-          <section className="rounded-lg border border-rule bg-surface p-4">
+          <section className="border-y-2 border-editorial-rule bg-surface p-4">
             <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="font-display flex items-center gap-2 text-lg font-bold tracking-wide text-ink">
-                  <Users className="h-4 w-4 text-pitch-700" />
+                <h2 className="font-display text-lg font-bold tracking-wide text-ink">
                   Elegí 2 o más jugadores ({lab.selectedPlayerIds.length}{" "}
                   seleccionados)
                 </h2>
@@ -635,9 +604,9 @@ export function StatsInteractiveView({
               </div>
             </div>
 
-            {/* Mobile: compact selected chips + on-demand full list toggle */}
+            {/* Compact selected chips + on-demand full roster toggle */}
             {!showAllPlayers && selectedPlayers.length > 0 && (
-              <div className="mb-2.5 flex flex-wrap gap-1.5 md:hidden">
+              <div className="mb-2.5 flex flex-wrap gap-1.5">
                 {selectedPlayers.map((p) => (
                   <button
                     key={p.id}
@@ -653,7 +622,7 @@ export function StatsInteractiveView({
               </div>
             )}
 
-            <div className="mb-2.5 md:hidden">
+            <div className="mb-2.5">
               <button
                 type="button"
                 aria-expanded={showAllPlayers}
@@ -677,7 +646,7 @@ export function StatsInteractiveView({
             <div
               className={cn(
                 "flex-wrap gap-1.5",
-                showAllPlayers ? "flex" : "hidden md:flex"
+                showAllPlayers ? "flex" : "hidden"
               )}
             >
               {activePlayers.map((p) => {
@@ -737,14 +706,14 @@ export function StatsInteractiveView({
           </section>
 
           {lab.selectedPlayerIds.length < 2 ? (
-            <div className="rounded-lg border border-dashed border-rule-strong bg-surface p-8 text-center text-sm text-ink-muted">
+            <div className="border-y border-dashed border-rule-strong bg-surface p-8 text-center text-sm text-ink-muted">
               Seleccioná al menos 2 jugadores para calcular Química, Consistencia
               Wilson e Historial mano a mano.
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2">
               {lab.subgroup && (
-                <section className="flex flex-col justify-between rounded-lg border border-rule bg-surface p-4">
+                <section className="flex flex-col justify-between border-t-2 border-editorial-rule border-b border-b-rule bg-surface p-4">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2">
                       <h3 className="font-display text-lg font-bold tracking-wide text-pitch-800">
@@ -842,11 +811,10 @@ export function StatsInteractiveView({
               )}
 
               {lab.pairwise && (
-                <section className="flex flex-col justify-between rounded-lg border border-rule bg-surface p-4">
+                <section className="flex flex-col justify-between border-t-2 border-editorial-rule border-b border-b-rule bg-surface p-4">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2">
-                      <h3 className="font-display flex items-center gap-2 text-lg font-bold tracking-wide text-ink">
-                        <Swords className="h-4 w-4 text-crimson-600" />
+                      <h3 className="font-display text-lg font-bold tracking-wide text-ink">
                         Historial mano a mano (rivales)
                       </h3>
                       <MetricFormulaButton
@@ -910,7 +878,7 @@ export function StatsInteractiveView({
           aria-labelledby="stats-tab-player"
           className={cn("space-y-4 transition-opacity", isPending && "opacity-70")}
         >
-          <section className="rounded-lg border border-rule bg-surface p-4">
+          <section className="border-y-2 border-editorial-rule bg-surface p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <PlayerCombobox
                 label="Explorar ficha estadística de jugador"
@@ -1049,7 +1017,7 @@ export function StatsInteractiveView({
           </section>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <section className="rounded-lg border border-rule bg-surface p-4">
+            <section className="border-y-2 border-editorial-rule bg-surface p-4">
               <div className="mb-3 border-b border-rule pb-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display text-lg font-bold tracking-wide text-pitch-800">
@@ -1130,7 +1098,7 @@ export function StatsInteractiveView({
               )}
             </section>
 
-            <section className="rounded-lg border border-rule bg-surface p-4">
+            <section className="border-y-2 border-editorial-rule bg-surface p-4">
               <div className="mb-3 border-b border-rule pb-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display text-lg font-bold tracking-wide text-ink">

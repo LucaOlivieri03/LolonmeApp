@@ -4,11 +4,11 @@ import { useEffect, useId, useMemo, useRef, useState, useTransition } from "reac
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
+  CalendarCheck,
   ChevronDown,
   FileSpreadsheet,
   Megaphone,
   PlusCircle,
-  Shield,
   Trophy,
   Users,
   Wallet,
@@ -38,7 +38,7 @@ function AdminTabSkeleton() {
     <div
       role="status"
       aria-label="Cargando sección..."
-      className="space-y-3 rounded-lg border border-rule bg-surface p-4"
+      className="space-y-3 border-y-2 border-editorial-rule bg-surface p-4"
     >
       <div className="h-6 w-48 rounded-sm bg-surface-subtle motion-safe:animate-pulse" />
       <div className="grid gap-2.5 sm:grid-cols-3">
@@ -144,15 +144,37 @@ export function AdminWorkspaceShell({
   const [activeTab, setActiveTab] = useState<AdminTab>("matches");
   const [initialMatchId, setInitialMatchId] = useState<string | null>(null);
 
+  const isAdmin = session.role === "admin";
+
   useEffect(() => {
-    const matchId = new URLSearchParams(window.location.search).get("matchId");
+    const params = new URLSearchParams(window.location.search);
+    const matchId = params.get("matchId");
     if (matchId) {
       setActiveTab("matches");
       setInitialMatchId(matchId);
+      return;
     }
-  }, []);
+    const tabParam = params.get("tab") as AdminTab | null;
+    const validTabs: AdminTab[] = isAdmin
+      ? ["matches", "announcements", "cup", "players", "pozo", "excel"]
+      : ["matches", "announcements"];
+    if (tabParam && validTabs.includes(tabParam)) {
+      setActiveTab(tabParam);
+    }
+  }, [isAdmin]);
 
-  const isAdmin = session.role === "admin";
+  const selectTab = (nextTab: AdminTab) => {
+    setActiveTab(nextTab);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", nextTab);
+      window.history.replaceState(
+        null,
+        "",
+        `${url.pathname}${url.search}${url.hash}`
+      );
+    }
+  };
 
   const sortedSeasons = useMemo(
     () => [...data.seasons].sort((a, b) => b.year - a.year),
@@ -187,7 +209,7 @@ export function AdminWorkspaceShell({
     icon: React.ComponentType<{ className?: string }>;
     adminOnly?: boolean;
   }> = [
-    { id: "matches", label: "Partidos", icon: Trophy },
+    { id: "matches", label: "Partidos", icon: CalendarCheck },
     { id: "announcements", label: "Anuncios y Cal.", icon: Megaphone },
     { id: "cup", label: "Copa", icon: Trophy, adminOnly: true },
     { id: "players", label: "Jugadores", icon: Users, adminOnly: true },
@@ -220,7 +242,7 @@ export function AdminWorkspaceShell({
     e.preventDefault();
     const nextTab = visibleTabs[nextIdx];
     if (nextTab) {
-      setActiveTab(nextTab.id);
+      selectTab(nextTab.id);
       tabRefs.current[nextIdx]?.focus();
     }
   };
@@ -272,202 +294,196 @@ export function AdminWorkspaceShell({
 
   return (
     <div className="space-y-5">
-      <header className="pitch-chalk-surface rounded-lg border border-pitch-900 p-4 text-paper">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-2.5">
-            <Shield className="mt-0.5 h-6 w-6 shrink-0 text-gold-400" />
-            <div>
-              <h1 className="font-display text-2xl font-extrabold tracking-wide text-white sm:text-3xl">
-                Panel de Administración
-              </h1>
-              <p className="text-xs text-pitch-100">
-                Sesión autenticada
-                {session.displayName ? ` · ${session.displayName}` : ""} · Rol:{" "}
-                {ROLE_LABELS[session.role]}
-              </p>
-            </div>
-          </div>
-        </div>
+      <header className="border-b-2 border-editorial-rule pb-4">
+        <h1 className="font-display text-2xl font-extrabold tracking-wide text-ink sm:text-3xl">
+          Panel de Administración
+        </h1>
+        <p className="mt-0.5 text-xs text-ink-muted">
+          Sesión autenticada
+          {session.displayName ? ` · ${session.displayName}` : ""} · Rol:{" "}
+          {ROLE_LABELS[session.role]}
+        </p>
       </header>
 
-      <div
-        role="tablist"
-        aria-label="Secciones de administración"
-        className="flex flex-wrap gap-1.5 border-b border-rule pb-3"
-      >
-        {visibleTabs.map(({ id, label, icon: Icon }, idx) => {
-          const isSelected = safeTab === id;
-          const pendingCount =
-            id === "players" && isAdmin
-              ? (pendingLinkRequests?.length ?? 0)
-              : 0;
-          return (
-            <button
-              key={id}
-              ref={(el) => {
-                tabRefs.current[idx] = el;
-              }}
-              id={`${tabsId}-tab-${id}`}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              aria-controls={`${tabsId}-panel-${id}`}
-              tabIndex={isSelected ? 0 : -1}
-              onClick={() => setActiveTab(id)}
-              onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={cn(
-                "inline-flex min-h-10 items-center gap-1.5 rounded-md border px-3.5 text-sm font-semibold transition-colors",
-                isSelected
-                  ? "border-pitch-800 bg-pitch-800 text-white"
-                  : "border-rule bg-surface text-ink-muted hover:border-rule-strong hover:text-ink"
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              {label}
-              {pendingCount > 0 && (
-                <span className="font-display ml-0.5 inline-flex min-w-5 items-center justify-center rounded-sm bg-leather-700 px-1.5 py-0.5 text-xs font-extrabold leading-none text-white">
-                  {pendingCount}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
+        <div
+          role="tablist"
+          aria-label="Secciones de administración"
+          className="flex flex-wrap gap-1.5"
+        >
+          {visibleTabs.map(({ id, label, icon: Icon }, idx) => {
+            const isSelected = safeTab === id;
+            const pendingCount =
+              id === "players" && isAdmin
+                ? (pendingLinkRequests?.length ?? 0)
+                : 0;
+            return (
+              <button
+                key={id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                id={`${tabsId}-tab-${id}`}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={`${tabsId}-panel-${id}`}
+                tabIndex={isSelected ? 0 : -1}
+                onClick={() => selectTab(id)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                className={cn(
+                  "inline-flex min-h-10 items-center gap-1.5 rounded-md border px-3.5 text-sm font-semibold transition-colors",
+                  isSelected
+                    ? "border-pitch-800 bg-pitch-800 text-white"
+                    : "border-rule bg-surface text-ink-muted hover:border-rule-strong hover:text-ink"
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {label}
+                {pendingCount > 0 && (
+                  <span className="font-display ml-0.5 inline-flex min-w-5 items-center justify-center rounded-sm bg-leather-700 px-1.5 py-0.5 text-xs font-extrabold leading-none text-white">
+                    {pendingCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
 
-      {isAdmin && (
-        <section className="overflow-hidden rounded-lg border border-rule bg-surface">
+        {isAdmin && (
           <button
             type="button"
             aria-expanded={showSeasonManager}
             onClick={() => setShowSeasonManager((prev) => !prev)}
-            className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-2.5 text-left transition-colors hover:bg-surface-subtle"
+            className={cn(
+              "inline-flex min-h-10 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors",
+              showSeasonManager
+                ? "border-editorial-rule bg-surface-subtle text-ink"
+                : "border-rule bg-paper text-ink-muted hover:border-rule-strong hover:text-ink"
+            )}
           >
-            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="font-display text-base font-bold tracking-wide text-ink">
-                Temporadas · Habilitar año
-              </span>
-              <span className="text-xs font-medium text-ink-muted">
-                ({sortedSeasons.map((s) => s.year).join(" · ")})
-              </span>
+            <span>Temporadas · Habilitar año</span>
+            <span className="hidden text-[11px] font-medium text-ink-muted sm:inline">
+              ({sortedSeasons.map((s) => s.year).join(" · ")})
             </span>
             <ChevronDown
               className={cn(
-                "h-4 w-4 shrink-0 text-ink-muted transition-transform",
+                "h-3.5 w-3.5 shrink-0 transition-transform",
                 showSeasonManager && "rotate-180 text-pitch-800"
               )}
             />
           </button>
+        )}
+      </div>
 
-          {showSeasonManager && (
-            <div className="border-t border-rule p-4">
-              <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-                <p className="text-xs text-ink-muted">
-                  Habilitá un nuevo año para que aparezca en todos los selectores,
-                  tablas, Copa y Pozo.
-                </p>
+      {isAdmin && showSeasonManager && (
+        <section className="border-b-2 border-editorial-rule bg-surface px-4 py-4">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+            <p className="text-xs text-ink-muted">
+              Habilitá un nuevo año para que aparezca en todos los selectores,
+              tablas, Copa y Pozo.
+            </p>
 
-                <form
-                  onSubmit={handleCreateSeason}
-                  className="flex flex-wrap items-end gap-2"
+            <form
+              onSubmit={handleCreateSeason}
+              className="flex flex-wrap items-end gap-2"
+            >
+              <div>
+                <label
+                  htmlFor="admin-new-season-year"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-ink-muted"
                 >
-                  <div>
-                    <label
-                      htmlFor="admin-new-season-year"
-                      className="block text-[11px] font-bold uppercase tracking-wider text-ink-muted"
-                    >
-                      Año
-                    </label>
-                    <input
-                      id="admin-new-season-year"
-                      type="number"
-                      min={2020}
-                      max={2100}
-                      value={newSeasonYear}
-                      onChange={(e) => {
-                        setNewSeasonYear(e.target.value);
-                        setSeasonErrorMsg(null);
-                        setSeasonCreatedMsg(null);
-                        if (/^\d{4}$/.test(e.target.value)) {
-                          setNewSeasonCutoff(`${e.target.value}-07-01`);
-                        }
-                      }}
-                      className={cn(
-                        "font-display mt-1 min-h-10 w-24 rounded-md border bg-paper px-2.5 text-base font-bold text-ink sm:text-sm",
-                        isDuplicateSeasonYear
-                          ? "border-crimson-600 text-crimson-700"
-                          : "border-rule"
-                      )}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="admin-new-season-fee"
-                      className="block text-[11px] font-bold uppercase tracking-wider text-ink-muted"
-                    >
-                      Cuota Pozo ($)
-                    </label>
-                    <input
-                      id="admin-new-season-fee"
-                      type="number"
-                      min={0}
-                      value={newSeasonFee}
-                      onChange={(e) => setNewSeasonFee(e.target.value)}
-                      className="font-display mt-1 min-h-10 w-28 rounded-md border border-rule bg-paper px-2.5 text-base font-bold text-ink sm:text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="admin-new-season-cutoff"
-                      className="block text-[11px] font-bold uppercase tracking-wider text-ink-muted"
-                    >
-                      Corte Copa
-                    </label>
-                    <input
-                      id="admin-new-season-cutoff"
-                      type="date"
-                      value={newSeasonCutoff}
-                      onChange={(e) => setNewSeasonCutoff(e.target.value)}
-                      className="mt-1 min-h-10 rounded-md border border-rule bg-paper px-2.5 text-base text-ink sm:text-sm"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={isPending || isDuplicateSeasonYear}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-leather-700 px-3.5 text-xs font-bold text-white transition-colors hover:bg-leather-700/90 disabled:cursor-not-allowed disabled:opacity-45"
-                  >
-                    <PlusCircle className="h-4 w-4" />
-                    {isPending ? "Creando..." : "Habilitar Año"}
-                  </button>
-                </form>
+                  Año
+                </label>
+                <input
+                  id="admin-new-season-year"
+                  type="number"
+                  min={2020}
+                  max={2100}
+                  value={newSeasonYear}
+                  onChange={(e) => {
+                    setNewSeasonYear(e.target.value);
+                    setSeasonErrorMsg(null);
+                    setSeasonCreatedMsg(null);
+                    if (/^\d{4}$/.test(e.target.value)) {
+                      setNewSeasonCutoff(`${e.target.value}-07-01`);
+                    }
+                  }}
+                  className={cn(
+                    "font-display mt-1 min-h-10 w-24 rounded-md border bg-paper px-2.5 text-base font-bold text-ink sm:text-sm",
+                    isDuplicateSeasonYear
+                      ? "border-crimson-600 text-crimson-700"
+                      : "border-rule"
+                  )}
+                  required
+                />
               </div>
-              {isDuplicateSeasonYear && !seasonErrorMsg && (
-                <p
-                  role="alert"
-                  className="mt-2.5 rounded-md border border-crimson-600/35 bg-crimson-50 px-3 py-2 text-xs font-semibold text-crimson-700"
+              <div>
+                <label
+                  htmlFor="admin-new-season-fee"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-ink-muted"
                 >
-                  La temporada {Math.round(parsedNewSeasonYear)} ya existe en el
-                  sistema ({sortedSeasons.map((s) => s.year).join(", ")}). Ingresá
-                  un año que no esté cargado.
-                </p>
-              )}
-              {seasonErrorMsg && (
-                <p
-                  role="alert"
-                  className="mt-2.5 rounded-md border border-crimson-600/35 bg-crimson-50 px-3 py-2 text-xs font-semibold text-crimson-700"
+                  Cuota Pozo ($)
+                </label>
+                <input
+                  id="admin-new-season-fee"
+                  type="number"
+                  min={0}
+                  value={newSeasonFee}
+                  onChange={(e) => setNewSeasonFee(e.target.value)}
+                  className="font-display mt-1 min-h-10 w-28 rounded-md border border-rule bg-paper px-2.5 text-base font-bold text-ink sm:text-sm"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="admin-new-season-cutoff"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-ink-muted"
                 >
-                  {seasonErrorMsg}
-                </p>
-              )}
-              {seasonCreatedMsg && (
-                <p
-                  role="status"
-                  className="mt-2.5 rounded-md border border-pitch-200 bg-pitch-50 px-3 py-2 text-xs font-semibold text-pitch-800"
-                >
-                  {seasonCreatedMsg}
-                </p>
-              )}
-            </div>
+                  Corte Copa
+                </label>
+                <input
+                  id="admin-new-season-cutoff"
+                  type="date"
+                  value={newSeasonCutoff}
+                  onChange={(e) => setNewSeasonCutoff(e.target.value)}
+                  className="mt-1 min-h-10 rounded-md border border-rule bg-paper px-2.5 text-base text-ink sm:text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isPending || isDuplicateSeasonYear}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-leather-700 px-3.5 text-xs font-bold text-white transition-colors hover:bg-leather-700/90 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <PlusCircle className="h-4 w-4" />
+                {isPending ? "Creando..." : "Habilitar Año"}
+              </button>
+            </form>
+          </div>
+          {isDuplicateSeasonYear && !seasonErrorMsg && (
+            <p
+              role="alert"
+              className="mt-2.5 rounded-md border border-crimson-600/35 bg-crimson-50 px-3 py-2 text-xs font-semibold text-crimson-700"
+            >
+              La temporada {Math.round(parsedNewSeasonYear)} ya existe en el
+              sistema ({sortedSeasons.map((s) => s.year).join(", ")}). Ingresá
+              un año que no esté cargado.
+            </p>
+          )}
+          {seasonErrorMsg && (
+            <p
+              role="alert"
+              className="mt-2.5 rounded-md border border-crimson-600/35 bg-crimson-50 px-3 py-2 text-xs font-semibold text-crimson-700"
+            >
+              {seasonErrorMsg}
+            </p>
+          )}
+          {seasonCreatedMsg && (
+            <p
+              role="status"
+              className="mt-2.5 rounded-md border border-pitch-200 bg-pitch-50 px-3 py-2 text-xs font-semibold text-pitch-800"
+            >
+              {seasonCreatedMsg}
+            </p>
           )}
         </section>
       )}
