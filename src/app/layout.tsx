@@ -87,7 +87,7 @@ export default async function RootLayout({
         />
         <main
           id="main-content"
-          className="mx-auto min-h-[calc(100vh-3.75rem)] max-w-5xl px-3 pt-4 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:px-5 md:pb-12"
+          className="mx-auto min-h-[calc(100vh-3.75rem)] max-w-5xl px-3 pt-4 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:px-5 lg:pb-12"
         >
           {children}
         </main>

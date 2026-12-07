@@ -6,10 +6,17 @@ import {
   computeSubgroupStats,
   filterMatches,
   getCupTieAggregate,
+  getMatchOutcome,
   resolveCupTieWinner,
   resolveDefaultSeasonId,
 } from "@/lib/engine";
-import type { Season } from "@/lib/types/domain";
+import type {
+  CalendarEvent,
+  CalendarEventType,
+  MatchType,
+  Season,
+} from "@/lib/types/domain";
+import { getTodayIsoAr } from "@/lib/utils";
 import {
   getPublicTournamentRepository,
   type PublicTournamentData,
@@ -116,7 +123,10 @@ export function buildHomeViewModel(
   });
 
   const seasonMatchesCount = activeSeason
-    ? data.matches.filter((match) => match.seasonId === activeSeason.id).length
+    ? data.matches.filter(
+        (match) =>
+          match.seasonId === activeSeason.id && getMatchOutcome(match) !== null
+      ).length
     : 0;
 
   const announcements = [...data.announcements].sort(
@@ -125,7 +135,23 @@ export function buildHomeViewModel(
       b.createdAt.localeCompare(a.createdAt)
   );
 
-  const latestEvent = data.calendarEvents[0] ?? null;
+  const calendar = buildCalendarViewModel(data, activeSeason?.year);
+  const todayIso = getTodayIsoAr();
+  const upcomingCandidate = calendar.events
+    .filter((ev) => ev.eventDate >= todayIso)
+    .sort((a, b) => a.eventDate.localeCompare(b.eventDate))[0];
+
+  const latestEvent: CalendarEvent | null = upcomingCandidate
+    ? {
+        id: upcomingCandidate.id,
+        seasonId: upcomingCandidate.seasonId,
+        title: upcomingCandidate.title,
+        description: upcomingCandidate.description,
+        eventDate: upcomingCandidate.eventDate,
+        eventType: upcomingCandidate.eventType,
+        matchId: upcomingCandidate.matchId,
+      }
+    : (data.calendarEvents[0] ?? null);
 
   return {
     seasons,
@@ -138,7 +164,21 @@ export function buildHomeViewModel(
     seasonMatchesCount,
     announcements,
     latestEvent,
+    calendar,
   };
+}
+
+const UPCOMING_MATCH_TYPE_LABEL: Record<MatchType, string> = {
+  league: "Liga",
+  league_tiebreaker: "Desempate Liga",
+  cup: "Copa",
+  lolonmebol: "Final LOLONMEBOL",
+  special_f11: "Fecha Especial F11",
+};
+
+function matchTypeToEventType(matchType: MatchType): CalendarEventType {
+  if (matchType === "league_tiebreaker") return "league";
+  return matchType;
 }
 
 /**
@@ -176,13 +216,15 @@ export function buildCalendarViewModel(
     ])
   );
 
-  const events: CalendarEventItem[] = data.calendarEvents
+  const linkedMatchIds = new Set(
+    data.calendarEvents
+      .map((ev) => ev.matchId)
+      .filter((id): id is string => Boolean(id))
+  );
+
+  const explicitEvents: CalendarEventItem[] = data.calendarEvents
     .filter(
       (ev) => selectedSeasonId === "ALL" || ev.seasonId === selectedSeasonId
-    )
-    .sort(
-      (a, b) =>
-        b.eventDate.localeCompare(a.eventDate) || a.id.localeCompare(b.id)
     )
     .map((ev) => ({
       id: ev.id,
@@ -198,6 +240,39 @@ export function buildCalendarViewModel(
         : {}),
       linkedMatch: ev.matchId ? (matchSummaryById.get(ev.matchId) ?? null) : null,
     }));
+
+  const synthesizedUpcomingEvents: CalendarEventItem[] = data.matches
+    .filter(
+      (match) =>
+        (selectedSeasonId === "ALL" || match.seasonId === selectedSeasonId) &&
+        getMatchOutcome(match) === null &&
+        match.players.length === 0 &&
+        !linkedMatchIds.has(match.id)
+    )
+    .map((match) => {
+      const baseLabel = UPCOMING_MATCH_TYPE_LABEL[match.matchType] ?? "Partido";
+      const withNum =
+        match.matchNumber !== null
+          ? `${baseLabel} #${match.matchNumber}`
+          : baseLabel;
+      return {
+        id: `match-event-${match.id}`,
+        seasonId: match.seasonId,
+        title: `${withNum} (${match.modality})`,
+        ...(match.notes ? { description: match.notes } : {}),
+        eventDate: match.matchDate,
+        eventType: matchTypeToEventType(match.matchType),
+        matchId: match.id,
+        linkedMatch: matchSummaryById.get(match.id) ?? null,
+      };
+    });
+
+  const events: CalendarEventItem[] = [
+    ...explicitEvents,
+    ...synthesizedUpcomingEvents,
+  ].sort(
+    (a, b) => b.eventDate.localeCompare(a.eventDate) || a.id.localeCompare(b.id)
+  );
 
   const monthMap = new Map<string, CalendarEventItem[]>();
   for (const ev of events) {
