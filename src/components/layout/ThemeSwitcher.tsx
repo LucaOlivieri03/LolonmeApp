@@ -14,25 +14,25 @@ const THEMES: Array<{
   accent: string;
 }> = [
   {
-    key: "estadio",
-    label: "Estadio",
-    description: "Noche de cancha",
-    swatch: "#0b1410",
-    accent: "#57c98a",
+    key: "diario",
+    label: "Diario",
+    description: "Papel deportivo",
+    swatch: "#f5f2ea",
+    accent: "#0a4a28",
   },
   {
     key: "salvia",
     label: "Salvia",
     description: "Césped y marfil",
-    swatch: "#dce6df",
+    swatch: "#e3ebe5",
     accent: "#0a4a28",
   },
   {
-    key: "diario",
-    label: "Diario",
-    description: "Papel deportivo",
-    swatch: "#e6e0d0",
-    accent: "#c86e0e",
+    key: "estadio",
+    label: "Estadio",
+    description: "Noche de cancha",
+    swatch: "#111210",
+    accent: "#e0ad38",
   },
 ];
 
@@ -58,7 +58,7 @@ export interface ThemeSwitcherProps {
 }
 
 export function ThemeSwitcher({
-  initialTheme = "estadio",
+  initialTheme = "diario",
 }: ThemeSwitcherProps) {
   const [active, setActive] = useState<ThemeKey>(initialTheme);
   const [open, setOpen] = useState(false);

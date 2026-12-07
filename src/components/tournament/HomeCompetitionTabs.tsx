@@ -24,6 +24,8 @@ interface HomeCompetitionTabsProps {
   historicalStandings: StandingsResult;
   cupEditionName: string;
   cupTies: ResolvedCupTie[];
+  initialView?: HomeTab;
+  viewerPlayerId?: string | null;
 }
 
 export function HomeCompetitionTabs({
@@ -33,8 +35,10 @@ export function HomeCompetitionTabs({
   historicalStandings,
   cupEditionName,
   cupTies,
+  initialView = "annual",
+  viewerPlayerId = null,
 }: HomeCompetitionTabsProps) {
-  const [activeTab, setActiveTab] = useState<HomeTab>("annual");
+  const [activeTab, setActiveTab] = useState<HomeTab>(initialView);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const baseId = useId();
   const panelId = `${baseId}-panel`;
@@ -46,6 +50,19 @@ export function HomeCompetitionTabs({
       tie.round !== "lolonmebol" &&
       (tie.hasScores || tie.isAWin || tie.isBWin)
   );
+
+  const selectTab = (next: HomeTab) => {
+    setActiveTab(next);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (next === "annual") {
+        url.searchParams.delete("view");
+      } else {
+        url.searchParams.set("view", next);
+      }
+      window.history.replaceState(null, "", url.toString());
+    }
+  };
 
   const handleTabKeyDown = (
     e: React.KeyboardEvent<HTMLButtonElement>,
@@ -64,17 +81,17 @@ export function HomeCompetitionTabs({
     }
     if (nextIdx === null) return;
     e.preventDefault();
-    setActiveTab(HOME_TABS[nextIdx].id);
+    selectTab(HOME_TABS[nextIdx].id);
     tabRefs.current[nextIdx]?.focus();
   };
 
   return (
     <section className="space-y-3" aria-label="Competencias del torneo">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule">
         <div
           role="tablist"
           aria-label="Vista de competencia"
-          className="inline-flex rounded-md border border-rule bg-surface p-0.5"
+          className="flex items-center gap-5"
         >
           {HOME_TABS.map(({ id, label }, idx) => {
             const isActive = activeTab === id;
@@ -90,17 +107,13 @@ export function HomeCompetitionTabs({
                 tabIndex={isActive ? 0 : -1}
                 aria-selected={isActive}
                 aria-controls={panelId}
-                onClick={() => setActiveTab(id)}
+                onClick={() => selectTab(id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
                 className={cn(
-                  "min-h-10 rounded-sm px-3.5 text-sm font-semibold transition-colors",
+                  "relative -mb-px min-h-11 border-b-2 px-0.5 text-sm font-bold transition-colors",
                   isActive
-                    ? id === "annual"
-                      ? "bg-comp-league text-white"
-                      : id === "cup"
-                        ? "bg-comp-cup text-white"
-                        : "bg-pitch-800 text-white"
-                    : "text-ink-muted hover:bg-surface-subtle hover:text-ink"
+                    ? "border-pitch-800 text-ink"
+                    : "border-transparent text-ink-muted hover:text-ink"
                 )}
               >
                 {label}
@@ -110,10 +123,13 @@ export function HomeCompetitionTabs({
         </div>
 
         {activeTab !== "historical" && (
-          <div className="flex items-center gap-1.5" role="group" aria-label="Temporada">
+          <div className="flex items-center gap-1.5 pb-2" role="group" aria-label="Temporada">
             {seasons.map((season, index) => {
               const isSelected = activeSeasonId === season.id;
-              const href = index === 0 ? "/" : `/?season=${season.year}`;
+              const viewQuery = activeTab !== "annual" ? `view=${activeTab}` : "";
+              const seasonQuery = index === 0 ? "" : `season=${season.year}`;
+              const qs = [seasonQuery, viewQuery].filter(Boolean).join("&");
+              const href = qs ? `/?${qs}` : "/";
               return (
                 <Link
                   key={season.id}
@@ -121,7 +137,7 @@ export function HomeCompetitionTabs({
                   scroll={false}
                   aria-current={isSelected ? "page" : undefined}
                   className={cn(
-                    "font-display inline-flex min-h-10 items-center rounded-md border px-3.5 text-base font-bold tracking-wide transition-colors",
+                    "font-display inline-flex min-h-10 items-center rounded-sm border px-3 text-base font-bold tracking-wide transition-colors",
                     isSelected
                       ? "border-leather-700 bg-leather-700 text-white"
                       : "border-rule bg-surface text-ink-muted hover:border-rule-strong hover:text-ink"
@@ -146,6 +162,7 @@ export function HomeCompetitionTabs({
             mode="annual"
             seasonYear={activeSeasonYear}
             hasCupStarted={hasCupStarted}
+            viewerPlayerId={viewerPlayerId}
           />
         )}
         {activeTab === "historical" && (
@@ -153,6 +170,7 @@ export function HomeCompetitionTabs({
             result={historicalStandings}
             mode="historical"
             initialLimit={15}
+            viewerPlayerId={viewerPlayerId}
           />
         )}
         {activeTab === "cup" && (

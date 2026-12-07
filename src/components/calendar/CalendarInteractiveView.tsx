@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -52,10 +51,22 @@ const EVENT_TYPE_META: Record<
   },
   postponed: {
     label: "Aplazado",
-    dot: "bg-crimson-600",
-    badge: "border-crimson-600/30 bg-crimson-50 text-crimson-700",
+    dot: "border border-dashed border-leather-700 bg-gold-400",
+    badge: "border-leather-600/40 bg-gold-50 text-leather-700",
   },
 };
+
+const PRIMARY_EVENT_TYPES: CalendarEventType[] = [
+  "league",
+  "cup",
+  "lolonmebol",
+];
+
+const SECONDARY_EVENT_TYPES: CalendarEventType[] = [
+  "special_f11",
+  "rest",
+  "postponed",
+];
 
 const WEEKDAY_LABELS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
@@ -252,13 +263,11 @@ export function CalendarInteractiveView({
       <header className="flex flex-col gap-3 border-b border-rule pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           {embedded ? (
-            <h2 className="font-display flex items-center gap-2 text-2xl font-extrabold tracking-wide text-ink">
-              <CalendarDays className="h-5 w-5 text-pitch-700" />
+            <h2 className="font-display text-2xl font-extrabold tracking-wide text-ink">
               Calendario oficial
             </h2>
           ) : (
-            <h1 className="font-display flex items-center gap-2 text-3xl font-extrabold tracking-wide text-ink">
-              <CalendarDays className="h-6 w-6 text-pitch-700" />
+            <h1 className="font-display text-3xl font-extrabold tracking-wide text-ink">
               Calendario oficial
             </h1>
           )}
@@ -359,7 +368,7 @@ export function CalendarInteractiveView({
                     className={cn(
                       "font-display inline-flex min-h-10 items-center rounded-md border px-3.5 text-base font-bold tracking-wide transition-colors",
                       isSelected
-                        ? "border-leather-600 bg-leather-600 text-white"
+                        ? "border-leather-700 bg-leather-700 text-white"
                         : "border-rule bg-surface text-ink-muted hover:border-rule-strong hover:text-ink"
                     )}
                   >
@@ -374,7 +383,7 @@ export function CalendarInteractiveView({
                 className={cn(
                   "inline-flex min-h-10 items-center rounded-md border px-3.5 text-sm font-semibold transition-colors",
                   selectedSeasonId === "ALL"
-                    ? "border-leather-600 bg-leather-600 text-white"
+                    ? "border-leather-700 bg-leather-700 text-white"
                     : "border-rule bg-surface text-ink-muted hover:border-rule-strong hover:text-ink"
                 )}
               >
@@ -387,55 +396,83 @@ export function CalendarInteractiveView({
 
       {/* Event Type Filter */}
       <div
-        className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+        className="flex flex-wrap items-center justify-between gap-2 border-y border-rule bg-surface px-3.5 py-2.5"
         role="group"
         aria-label="Tipo de evento"
       >
-        <button
-          type="button"
-          aria-pressed={typeFilter === "ALL"}
-          onClick={() => setTypeFilter("ALL")}
+        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <button
+            type="button"
+            aria-pressed={typeFilter === "ALL"}
+            onClick={() => setTypeFilter("ALL")}
+            className={cn(
+              "min-h-10 shrink-0 whitespace-nowrap rounded-md border px-3 text-sm font-semibold transition-colors",
+              typeFilter === "ALL"
+                ? "border-pitch-800 bg-pitch-800 text-white"
+                : "border-rule bg-paper text-ink-muted hover:border-rule-strong hover:text-ink"
+            )}
+          >
+            Todos ({filtered.length})
+          </button>
+          {PRIMARY_EVENT_TYPES.map((key) => {
+            const meta = EVENT_TYPE_META[key];
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={typeFilter === key}
+                onClick={() => setTypeFilter(key)}
+                className={cn(
+                  "inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border px-3 text-sm font-semibold transition-colors",
+                  typeFilter === key
+                    ? "border-pitch-800 bg-pitch-800 text-white"
+                    : "border-rule bg-paper text-ink-muted hover:border-rule-strong hover:text-ink"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-2 w-2 shrink-0 rounded-full",
+                    typeFilter === key ? "bg-gold-400" : meta.dot
+                  )}
+                />
+                {meta.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <select
+          aria-label="Otros tipos de evento"
+          value={
+            SECONDARY_EVENT_TYPES.includes(typeFilter as CalendarEventType)
+              ? typeFilter
+              : ""
+          }
+          onChange={(e) => {
+            const val = e.target.value;
+            setTypeFilter(val ? (val as CalendarEventType) : "ALL");
+          }}
           className={cn(
-            "min-h-10 shrink-0 whitespace-nowrap rounded-md border px-3 text-sm font-semibold transition-colors",
-            typeFilter === "ALL"
+            "min-h-10 rounded-md border px-3 text-base font-semibold transition-colors sm:text-sm",
+            SECONDARY_EVENT_TYPES.includes(typeFilter as CalendarEventType)
               ? "border-pitch-800 bg-pitch-800 text-white"
-              : "border-rule bg-surface text-ink-muted hover:border-rule-strong hover:text-ink"
+              : "border-rule bg-paper text-ink hover:border-rule-strong"
           )}
         >
-          Todos ({filtered.length})
-        </button>
-        {(Object.keys(EVENT_TYPE_META) as CalendarEventType[]).map((key) => {
-          const meta = EVENT_TYPE_META[key];
-          return (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={typeFilter === key}
-              onClick={() => setTypeFilter(key)}
-              className={cn(
-                "inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border px-3 text-sm font-semibold transition-colors",
-                typeFilter === key
-                  ? "border-pitch-800 bg-pitch-800 text-white"
-                  : "border-rule bg-surface text-ink-muted hover:border-rule-strong hover:text-ink"
-              )}
-            >
-              <span
-                className={cn(
-                  "h-2 w-2 shrink-0 rounded-full",
-                  typeFilter === key ? "bg-gold-400" : meta.dot
-                )}
-              />
-              {meta.label}
-            </button>
-          );
-        })}
+          <option value="">Otros eventos...</option>
+          {SECONDARY_EVENT_TYPES.map((key) => (
+            <option key={key} value={key} className="bg-surface text-ink">
+              {EVENT_TYPE_META[key].label}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* VIEW MODE 1: INTERACTIVE MONTHLY GRID */}
       {viewMode !== "agenda" ? (
         <section
           className={cn(
-            "overflow-hidden rounded-lg border border-rule bg-surface",
+            "border-y-2 border-editorial-rule bg-surface",
             viewMode === "auto" && "hidden sm:block"
           )}
         >
@@ -632,7 +669,7 @@ export function CalendarInteractiveView({
 
       {/* VIEW MODE 2: Monthly Agenda Ledger */}
       {groupedByMonth.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-rule-strong bg-surface p-8 text-center">
+        <div className="border-y border-dashed border-rule-strong bg-surface p-8 text-center">
           <p className="text-sm font-semibold text-ink">
             No hay eventos programados con este filtro.
           </p>
@@ -667,7 +704,7 @@ export function CalendarInteractiveView({
           {groupedByMonth.map(({ monthKey, events: monthEvents }) => (
             <section
               key={monthKey}
-              className="overflow-hidden rounded-lg border border-rule bg-surface"
+              className="border-y-2 border-editorial-rule bg-surface"
             >
               <h2 className="font-display border-b border-rule bg-surface-subtle px-4 py-2.5 text-lg font-bold tracking-wide text-pitch-800">
                 {formatMonthKeyEs(monthKey)}
@@ -728,7 +765,7 @@ export function CalendarInteractiveView({
         <section
           ref={detailPanelRef}
           aria-label="Detalle del evento seleccionado"
-          className="pitch-chalk-surface rounded-lg border border-pitch-900 p-4 text-paper"
+          className="pitch-chalk-surface border-y-2 border-pitch-900 p-4 text-paper"
         >
           <div className="flex items-start justify-between gap-2 border-b border-white/15 pb-2.5">
             <div>

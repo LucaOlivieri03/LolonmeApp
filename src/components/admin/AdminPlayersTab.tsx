@@ -4,11 +4,10 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   Check,
-  Clock,
   Mail,
+  Pencil,
   Save,
   Star,
-  UserCheck,
   X,
 } from "lucide-react";
 import { PlayerCombobox } from "@/components/tournament/PlayerCombobox";
@@ -36,6 +35,12 @@ import {
 
 type PublicAdminPlayer = Omit<Player, "email" | "userId">;
 type LinkStatusFilter = "ALL" | AdminPlayerLinkStatus;
+
+const ROLE_LABELS: Record<Exclude<PlayerRole, "guest">, string> = {
+  player: "Jugador",
+  authorized: "Autorizado",
+  admin: "Admin",
+};
 
 const LINK_STATUS_BADGES: Record<
   AdminPlayerLinkStatus,
@@ -88,6 +93,7 @@ export function AdminPlayersTab({
   const [statusFilter, setStatusFilter] = useState<LinkStatusFilter>("ALL");
 
   const [emailDrafts, setEmailDrafts] = useState<Record<string, string>>({});
+  const [editingPlayerId, setEditingPlayerId] = useState<string | null>(null);
   const [rejectNotes, setRejectNotes] = useState<Record<string, string>>({});
 
   const [feedback, setFeedback] = useState<{
@@ -217,12 +223,22 @@ export function AdminPlayersTab({
         delete next[playerId];
         return next;
       });
+      setEditingPlayerId(null);
       setFeedback({
         type: "success",
         text: res.message ?? "Email actualizado.",
       });
       router.refresh();
     });
+  };
+
+  const handleCancelEdit = (playerId: string) => {
+    setEmailDrafts((prev) => {
+      const next = { ...prev };
+      delete next[playerId];
+      return next;
+    });
+    setEditingPlayerId(null);
   };
 
   const handleApproveRequest = (requestId: string) => {
@@ -267,7 +283,7 @@ export function AdminPlayersTab({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {feedback && (
         <p
           role={feedback.type === "error" ? "alert" : "status"}
@@ -283,17 +299,16 @@ export function AdminPlayersTab({
       )}
 
       {/* Pending Player Link Requests Queue (Admin-only) */}
-      <section className="rounded-lg border border-rule bg-surface p-4">
+      <section className="border-t-2 border-editorial-rule pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2.5">
           <h2 className="font-display flex items-center gap-2 text-xl font-bold tracking-wide text-ink">
-            <Clock className="h-5 w-5 text-leather-600" />
             Solicitudes de vinculación pendientes
             <span
               className={cn(
                 "font-display inline-flex min-w-6 items-center justify-center rounded-sm px-2 py-0.5 text-sm font-extrabold",
                 pendingLinkRequests.length > 0
                   ? "bg-leather-700 text-white"
-                  : "bg-paper text-ink-muted"
+                  : "bg-surface-subtle text-ink-muted"
               )}
             >
               {pendingLinkRequests.length}
@@ -343,7 +358,7 @@ export function AdminPlayersTab({
                         [req.id]: e.target.value,
                       }))
                     }
-                    className="min-h-10 w-full rounded-md border border-rule bg-paper px-2.5 text-base text-ink sm:w-48 sm:text-xs"
+                    className="min-h-10 w-full rounded-md border border-rule bg-paper px-2.5 text-base text-ink sm:w-48 sm:text-sm"
                   />
                   <button
                     type="button"
@@ -370,10 +385,10 @@ export function AdminPlayersTab({
         )}
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         <form
           onSubmit={handleAddPlayer}
-          className="space-y-3 rounded-lg border border-rule bg-surface p-4"
+          className="space-y-3 border-t-2 border-editorial-rule pt-4"
         >
           <h2 className="font-display text-xl font-bold tracking-wide text-ink">
             Alta de Jugador (Vinculación por Email)
@@ -416,9 +431,8 @@ export function AdminPlayersTab({
           </button>
         </form>
 
-        <div className="space-y-3 rounded-lg border border-rule bg-surface p-4">
-          <h2 className="font-display flex items-center gap-2 text-xl font-bold tracking-wide text-ink">
-            <Star className="h-5 w-5 fill-gold-500 text-gold-700" />
+        <div className="space-y-3 border-t-2 border-editorial-rule pt-4">
+          <h2 className="font-display text-xl font-bold tracking-wide text-ink">
             Otorgar Estrella / Título Oficial
           </h2>
           <select
@@ -467,11 +481,10 @@ export function AdminPlayersTab({
       </div>
 
       {/* Roster Roles, Link Status & Preloaded Emails (Admin-only) */}
-      <section className="rounded-lg border border-rule bg-surface p-4">
-        <div className="mb-3 flex flex-col gap-3 border-b border-rule pb-3 lg:flex-row lg:items-end lg:justify-between">
+      <section className="border-t-2 border-editorial-rule pt-4">
+        <div className="mb-3 flex flex-col gap-3 pb-1 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2">
-            <h3 className="font-display flex items-center gap-2 text-lg font-bold tracking-wide text-ink">
-              <UserCheck className="h-4 w-4 text-pitch-700" />
+            <h3 className="font-display text-lg font-bold tracking-wide text-ink">
               Padrón: Roles, Vinculación y Emails ({players.length} jugadores)
             </h3>
             <div
@@ -505,7 +518,7 @@ export function AdminPlayersTab({
                     "min-h-10 rounded-md border px-2.5 text-xs font-bold transition-colors",
                     statusFilter === pill.id
                       ? "border-pitch-800 bg-pitch-800 text-white"
-                      : "border-rule bg-paper text-ink-muted hover:text-ink"
+                      : "border-rule bg-surface text-ink-muted hover:text-ink"
                   )}
                 >
                   {pill.label}
@@ -526,15 +539,16 @@ export function AdminPlayersTab({
           </div>
         </div>
 
-        <div className="divide-y divide-rule">
+        <div className="divide-y divide-rule border-y-2 border-editorial-rule bg-surface">
           {filteredPlayers.length === 0 ? (
-            <p className="py-4 text-xs text-ink-muted">
+            <p className="px-3.5 py-4 text-xs text-ink-muted">
               No hay jugadores que coincidan con el filtro seleccionado.
             </p>
           ) : (
             filteredPlayers.map((p) => {
               const isSelf =
                 currentPlayerId !== null && p.id === currentPlayerId;
+              const isEditing = editingPlayerId === p.id;
               const linkInfo = playerAuthLinks[p.id];
               const linkStatus: AdminPlayerLinkStatus =
                 linkInfo?.status ?? "unlinked";
@@ -551,67 +565,125 @@ export function AdminPlayersTab({
               return (
                 <div
                   key={p.id}
-                  className="flex flex-col gap-2.5 py-3 lg:flex-row lg:items-center lg:justify-between"
+                  className={cn(
+                    "px-3.5 py-3 transition-colors",
+                    isEditing ? "bg-surface-subtle/70" : "hover:bg-pitch-50/30"
+                  )}
                 >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-ink">
-                      {p.displayName}
-                      {isSelf ? " (vos)" : ""}
-                    </span>
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-bold",
-                        badge.className
-                      )}
-                    >
-                      {badge.label}
-                    </span>
-                  </div>
+                  {!isEditing ? (
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="grid min-w-0 flex-1 gap-1 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_auto] sm:items-center sm:gap-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold text-ink">
+                            {p.displayName}
+                            {isSelf ? " (vos)" : ""}
+                          </span>
+                          <span
+                            className={cn(
+                              "inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-bold",
+                              badge.className
+                            )}
+                          >
+                            {badge.label}
+                          </span>
+                        </div>
 
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <div className="flex flex-1 items-center gap-1.5 sm:w-80">
-                      <Mail className="hidden h-4 w-4 shrink-0 text-ink-muted sm:block" />
-                      <input
-                        type="email"
-                        aria-label={`Email de ${p.displayName}`}
-                        placeholder="Precargar email (auto-vínculo)"
-                        value={draftEmail}
-                        onChange={(e) =>
-                          setEmailDrafts((prev) => ({
-                            ...prev,
-                            [p.id]: e.target.value,
-                          }))
-                        }
-                        className="min-h-10 min-w-0 flex-1 rounded-md border border-rule bg-paper px-2.5 text-base text-ink focus:border-pitch-700 sm:text-xs"
-                      />
+                        <div className="min-w-0 truncate text-xs text-ink-muted">
+                          {savedEmail ? (
+                            <span className="font-medium text-ink">
+                              {savedEmail}
+                            </span>
+                          ) : (
+                            <span>Sin email</span>
+                          )}
+                        </div>
+
+                        <div className="text-xs font-semibold text-ink-muted">
+                          {ROLE_LABELS[p.role]}
+                        </div>
+                      </div>
+
                       <button
                         type="button"
-                        disabled={isPending || !isEmailDirty}
-                        onClick={() => handleSaveEmail(p.id, savedEmail)}
-                        className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md bg-pitch-800 px-3 text-xs font-bold text-white transition-colors hover:bg-pitch-900 disabled:cursor-not-allowed disabled:opacity-45"
+                        onClick={() => setEditingPlayerId(p.id)}
+                        className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-md border border-rule bg-paper px-3 text-xs font-bold text-ink transition-colors hover:border-pitch-700 hover:text-pitch-800"
                       >
-                        <Save className="h-3.5 w-3.5" />
-                        Guardar
+                        <Pencil className="h-3.5 w-3.5" />
+                        Editar
                       </button>
                     </div>
+                  ) : (
+                    <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-ink">
+                          {p.displayName}
+                          {isSelf ? " (vos)" : ""}
+                        </span>
+                        <span
+                          className={cn(
+                            "inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-bold",
+                            badge.className
+                          )}
+                        >
+                          {badge.label}
+                        </span>
+                      </div>
 
-                    <select
-                      aria-label={`Rol de ${p.displayName}`}
-                      value={p.role}
-                      disabled={isPending || isSelf}
-                      onChange={(e) =>
-                        handleRoleChange(
-                          p.id,
-                          e.target.value as Exclude<PlayerRole, "guest">
-                        )
-                      }
-                      className="min-h-10 rounded-md border border-rule bg-paper px-2.5 text-base font-semibold text-ink disabled:opacity-60 sm:text-xs"
-                    >
-                      <option value="player">Jugador</option>
-                      <option value="authorized">Autorizado</option>
-                      <option value="admin">Admin</option>
-                    </select>
-                  </div>
+                      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                        <div className="flex flex-1 items-center gap-1.5 sm:w-80 sm:flex-initial">
+                          <Mail className="hidden h-4 w-4 shrink-0 text-ink-muted sm:block" />
+                          <input
+                            type="email"
+                            aria-label={`Email de ${p.displayName}`}
+                            placeholder="Precargar email (auto-vínculo)"
+                            value={draftEmail}
+                            onChange={(e) =>
+                              setEmailDrafts((prev) => ({
+                                ...prev,
+                                [p.id]: e.target.value,
+                              }))
+                            }
+                            className="min-h-10 min-w-0 flex-1 rounded-md border border-rule bg-paper px-2.5 text-base text-ink focus:border-pitch-700 sm:text-sm"
+                          />
+                          <button
+                            type="button"
+                            disabled={isPending || !isEmailDirty}
+                            onClick={() => handleSaveEmail(p.id, savedEmail)}
+                            className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-md bg-pitch-800 px-3 text-xs font-bold text-white transition-colors hover:bg-pitch-900 disabled:cursor-not-allowed disabled:opacity-45"
+                          >
+                            <Save className="h-3.5 w-3.5" />
+                            Guardar
+                          </button>
+                        </div>
+
+                        <select
+                          aria-label={`Rol de ${p.displayName}`}
+                          value={p.role}
+                          disabled={isPending || isSelf}
+                          onChange={(e) =>
+                            handleRoleChange(
+                              p.id,
+                              e.target.value as Exclude<PlayerRole, "guest">
+                            )
+                          }
+                          className="min-h-10 rounded-md border border-rule bg-paper px-2.5 text-base font-semibold text-ink disabled:opacity-60 sm:text-sm"
+                        >
+                          <option value="player">Jugador</option>
+                          <option value="authorized">Autorizado</option>
+                          <option value="admin">Admin</option>
+                        </select>
+
+                        <button
+                          type="button"
+                          onClick={() => handleCancelEdit(p.id)}
+                          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1 rounded-md border border-rule bg-paper px-3 text-xs font-bold text-ink-muted transition-colors hover:border-rule-strong hover:text-ink"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })

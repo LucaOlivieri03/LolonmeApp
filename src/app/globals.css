@@ -5,10 +5,12 @@
   --color-paper: var(--theme-paper);
   --color-surface: var(--theme-surface);
   --color-surface-subtle: var(--theme-surface-subtle);
+  --color-pts-col: var(--theme-pts-col);
   --color-ink: var(--theme-ink);
   --color-ink-muted: var(--theme-ink-muted);
   --color-rule: var(--theme-rule);
   --color-rule-strong: var(--theme-rule-strong);
+  --color-editorial-rule: var(--theme-editorial-rule);
 
   /* Federation Pitch Green */
   --color-pitch-50: var(--theme-pitch-50);
@@ -72,19 +74,21 @@
 }
 
 :root {
-  --theme-paper: #f6f5f0;
-  --theme-surface: #ffffff;
-  --theme-surface-subtle: #efece3;
-  --theme-ink: #111c15;
-  --theme-ink-muted: #4c5d52;
-  --theme-rule: #d6d3c7;
-  --theme-rule-strong: #b8b4a5;
-  --theme-pitch-50: #edf7f1;
-  --theme-pitch-100: #d5ecdd;
-  --theme-leather-50: #fdf4e9;
-  --theme-leather-100: #fae3c7;
-  --theme-gold-50: #fef9e6;
-  --theme-gold-100: #fdeeb8;
+  --theme-paper: #f5f2ea;
+  --theme-surface: #fbf9f3;
+  --theme-surface-subtle: #ede8dc;
+  --theme-pts-col: #f0ece0;
+  --theme-ink: #121914;
+  --theme-ink-muted: #536057;
+  --theme-rule: #d5cfc0;
+  --theme-rule-strong: #a9a292;
+  --theme-editorial-rule: #121914;
+  --theme-pitch-50: #e6f2eb;
+  --theme-pitch-100: #d1e7d9;
+  --theme-leather-50: #fbf0e2;
+  --theme-leather-100: #f6dec0;
+  --theme-gold-50: #fdf6e3;
+  --theme-gold-100: #fbe9b8;
   --theme-navy-50: #edf2f8;
   --theme-navy-100: #d5e0ee;
   --theme-crimson-50: #fdf1f2;
@@ -109,88 +113,90 @@
   color-scheme: light;
 }
 
-/* Theme 1: Estadio Nocturno (Dark Mode verde-noche) */
+/* Theme 1: Estadio Nocturno (Warm Charcoal + Bone + Brass — zero neon mint) */
 :root[data-theme="estadio"] {
-  --theme-paper: #0b1410;
-  --theme-surface: #122019;
-  --theme-surface-subtle: #182b22;
-  --theme-ink: #f1efe6;
-  --theme-ink-muted: #9eb5a8;
-  --theme-rule: #233b2f;
-  --theme-rule-strong: #355746;
-  --theme-pitch-50: #152f21;
-  --theme-pitch-100: #1e422e;
-  --theme-leather-50: #2b1d0d;
-  --theme-leather-100: #3f2a13;
-  --theme-gold-50: #29220f;
-  --theme-gold-100: #3d3214;
-  --theme-navy-50: #122136;
-  --theme-navy-100: #1b3150;
-  --theme-crimson-50: #2d1417;
-  --theme-crimson-100: #421c21;
-  --theme-chart-positive: #3ab875;
-  --theme-chart-secondary: #f0a34b;
-  --theme-chart-tertiary: #6ca6e8;
-  --theme-chart-negative: #f2747d;
-  --theme-comp-league-bg: #261f3b;
-  --theme-comp-league-fg: #cfc4f2;
-  --theme-comp-cup-bg: #12263b;
-  --theme-comp-cup-fg: #90c4f2;
-  --theme-comp-lolonmebol-bg: #3b1719;
-  --theme-comp-lolonmebol-fg: #f5a6a6;
-  --theme-comp-f11-bg: #331928;
-  --theme-comp-f11-fg: #e8b5d0;
+  --theme-paper: #111210;
+  --theme-surface: #181a17;
+  --theme-surface-subtle: #212420;
+  --theme-pts-col: #1d201c;
+  --theme-ink: #ede9df;
+  --theme-ink-muted: #9a988e;
+  --theme-rule: #2d312b;
+  --theme-rule-strong: #464c43;
+  --theme-editorial-rule: #ede9df;
+  --theme-pitch-50: #17271e;
+  --theme-pitch-100: #1f3629;
+  --theme-leather-50: #2a2015;
+  --theme-leather-100: #3d2d1a;
+  --theme-gold-50: #262115;
+  --theme-gold-100: #3a311b;
+  --theme-navy-50: #152131;
+  --theme-navy-100: #1e3148;
+  --theme-crimson-50: #2b1618;
+  --theme-crimson-100: #401f23;
+  --theme-chart-positive: #4ea874;
+  --theme-chart-secondary: #de8a2e;
+  --theme-chart-tertiary: #7ba6d9;
+  --theme-chart-negative: #e06a71;
+  --theme-comp-league-bg: #232030;
+  --theme-comp-league-fg: #ccc2ea;
+  --theme-comp-cup-bg: #162434;
+  --theme-comp-cup-fg: #8ebee8;
+  --theme-comp-lolonmebol-bg: #36191b;
+  --theme-comp-lolonmebol-fg: #f0a4a4;
+  --theme-comp-f11-bg: #2e1b26;
+  --theme-comp-f11-fg: #e2b2cc;
   color-scheme: dark;
 }
 
 /* Keep light-on-dark-green text legible on pitch-800/900 headers & banners */
 :root[data-theme="estadio"] .text-paper {
-  color: #f6f5f0;
+  color: #f5f2ea;
 }
 
 :root[data-theme="estadio"] .text-pitch-50 {
-  color: #edf7f1;
+  color: #e6f2eb;
 }
 
 :root[data-theme="estadio"] .text-pitch-100 {
-  color: #d5ecdd;
+  color: #d1e7d9;
 }
 
 :root[data-theme="estadio"] .text-pitch-100\/80 {
-  color: rgba(213, 236, 221, 0.82);
+  color: rgba(209, 231, 217, 0.82);
 }
 
 /* Dark-mode accessible accent text on dark cards & tinted badges */
 :root[data-theme="estadio"] .text-pitch-900,
 :root[data-theme="estadio"] .text-pitch-950 {
-  color: #d7f2e2;
+  color: #d7ecdf;
 }
 
 :root[data-theme="estadio"] .text-pitch-800,
 :root[data-theme="estadio"] .text-pitch-700,
 :root[data-theme="estadio"] .text-pitch-600 {
-  color: #57c98a;
+  color: #5cb581;
 }
 
 :root[data-theme="estadio"] .text-navy-700,
 :root[data-theme="estadio"] .text-navy-800,
 :root[data-theme="estadio"] .text-navy-900 {
-  color: #8ab4e8;
+  color: #8cb2df;
 }
 
 :root[data-theme="estadio"] .text-leather-700,
 :root[data-theme="estadio"] .text-leather-600 {
-  color: #f0a34b;
+  color: #e3953e;
 }
 
 :root[data-theme="estadio"] .text-gold-700,
 :root[data-theme="estadio"] .text-gold-600 {
-  color: #f4be1e;
+  color: #e0ad38;
 }
 
 :root[data-theme="estadio"] .text-crimson-600,
 :root[data-theme="estadio"] .text-crimson-700 {
-  color: #f2747d;
+  color: #e5737a;
 }
 
 /* Keep dark ink on bright Tournament Gold badges & CTAs */
@@ -198,47 +204,51 @@
 :root[data-theme="estadio"] .bg-gold-400.text-ink,
 :root[data-theme="estadio"] .bg-gold-500 .text-ink,
 :root[data-theme="estadio"] .bg-gold-400 .text-ink {
-  color: #111c15;
+  color: #121914;
 }
 
 :root[data-theme="estadio"] .bg-gold-500 .fill-ink,
 :root[data-theme="estadio"] .bg-gold-400 .fill-ink {
-  fill: #111c15;
+  fill: #121914;
 }
 
 /* Soften light pastel badge borders on dark surfaces */
 :root[data-theme="estadio"] .border-pitch-200 {
-  border-color: #2c5e42;
+  border-color: #2b4f3a;
 }
 
 :root[data-theme="estadio"] .border-navy-100 {
-  border-color: #27446b;
+  border-color: #27405e;
 }
 
 :root[data-theme="estadio"] .border-leather-100 {
-  border-color: #5c3a14;
+  border-color: #543819;
 }
 
-/* Theme 2: Cancha Salvia + Boletín Marfil */
+/* Theme 2: Cancha Salvia */
 :root[data-theme="salvia"] {
-  --theme-paper: #dce6df;
-  --theme-surface: #f7f5ee;
-  --theme-surface-subtle: #e7ede9;
+  --theme-paper: #e3ebe5;
+  --theme-surface: #f8faf8;
+  --theme-surface-subtle: #eaf0ec;
+  --theme-pts-col: #eef3ef;
   --theme-ink: #101d15;
-  --theme-ink-muted: #43574b;
-  --theme-rule: #bdd0c3;
-  --theme-rule-strong: #96b09f;
+  --theme-ink-muted: #45594d;
+  --theme-rule: #c3d3c8;
+  --theme-rule-strong: #94ad9c;
+  --theme-editorial-rule: #101d15;
 }
 
-/* Theme 3: Diario Deportivo Vintage */
+/* Theme 3: Diario Deportivo (Default Editorial Paper) */
 :root[data-theme="diario"] {
-  --theme-paper: #e6e0d0;
-  --theme-surface: #f6f2e7;
-  --theme-surface-subtle: #dfd8c6;
-  --theme-ink: #1a1814;
-  --theme-ink-muted: #575246;
-  --theme-rule: #c8bfa9;
-  --theme-rule-strong: #a89d84;
+  --theme-paper: #f5f2ea;
+  --theme-surface: #fbf9f3;
+  --theme-surface-subtle: #ede8dc;
+  --theme-pts-col: #f0ece0;
+  --theme-ink: #121914;
+  --theme-ink-muted: #536057;
+  --theme-rule: #d5cfc0;
+  --theme-rule-strong: #a9a292;
+  --theme-editorial-rule: #121914;
 }
 
 html {
