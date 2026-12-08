@@ -1,6 +1,6 @@
 {
   "name": "LOLONMEAPP - Sitio oficial de la LOLONMEBOL",
-  "short_name": "LOLONMEBOL",
+  "short_name": "LOLONMEAPP",
   "description": "Hub oficial mobile-first del torneo de fútbol LOLONMEBOL: tablas, Copa, estadísticas, calendario y gestión.",
   "start_url": "/",
   "display": "standalone",

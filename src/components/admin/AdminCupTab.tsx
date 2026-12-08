@@ -159,7 +159,7 @@ export function AdminCupTab({
             <Trophy className="mt-0.5 h-5 w-5 shrink-0 text-gold-600" />
             <div>
               <h2 className="font-display text-xl font-bold tracking-wide text-ink">
-                Editor Manual de Copa
+                Editor manual de Copa
               </h2>
               <p className="text-xs text-ink-muted">
                 Generá el cuadro automático por tabla o editá jugadores, puntajes globales y ganadores por baja o reemplazo.

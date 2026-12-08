@@ -110,8 +110,10 @@ export default function ReglasPage() {
               </thead>
               <tbody className="divide-y divide-rule text-sm">
                 <tr>
-                  <td className="px-3.5 py-3 font-bold text-pitch-800">
-                    Liga
+                  <td className="px-3.5 py-3">
+                    <span className="inline-flex rounded-sm border border-comp-league/60 bg-comp-league-bg px-2 py-0.5 text-xs font-bold text-comp-league-fg">
+                      Liga
+                    </span>
                   </td>
                   <td className="px-3.5 py-3 text-ink">
                     Partidos semanales con equipos armados de forma rotativa
@@ -123,8 +125,10 @@ export default function ReglasPage() {
                   <td className="px-3.5 py-3 font-bold text-pitch-700">Sí</td>
                 </tr>
                 <tr>
-                  <td className="px-3.5 py-3 font-bold text-pitch-800">
-                    Copa
+                  <td className="px-3.5 py-3">
+                    <span className="inline-flex rounded-sm border border-comp-cup/60 bg-comp-cup-bg px-2 py-0.5 text-xs font-bold text-comp-cup-fg">
+                      Copa
+                    </span>
                   </td>
                   <td className="px-3.5 py-3 text-ink">
                     Eliminación directa <strong>1 vs 1 entre capitanes</strong>{" "}
@@ -143,8 +147,10 @@ export default function ReglasPage() {
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3.5 py-3 font-bold text-pitch-800">
-                    LOLONMEBOL
+                  <td className="px-3.5 py-3">
+                    <span className="inline-flex rounded-sm border border-comp-lolonmebol/60 bg-comp-lolonmebol-bg px-2 py-0.5 text-xs font-bold text-comp-lolonmebol-fg">
+                      LOLONMEBOL
+                    </span>
                   </td>
                   <td className="px-3.5 py-3 text-ink">
                     Supercopa anual entre el <strong>Campeón de Liga</strong> y
@@ -159,8 +165,10 @@ export default function ReglasPage() {
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-3.5 py-3 font-bold text-pitch-800">
-                    Fechas especiales
+                  <td className="px-3.5 py-3">
+                    <span className="inline-flex rounded-sm border border-comp-f11/60 bg-comp-f11-bg px-2 py-0.5 text-xs font-bold text-comp-f11-fg">
+                      Fechas especiales
+                    </span>
                   </td>
                   <td className="px-3.5 py-3 text-ink">
                     Eventos conmemorativos (ej. <em>F11 Aniversario</em>,{" "}
@@ -187,7 +195,7 @@ export default function ReglasPage() {
       <div className="space-y-6 p-4 sm:p-5">
         <div className="space-y-3">
           <h3 className="font-display text-lg font-bold tracking-wide text-pitch-800">
-            Tabla de Puntos por Resultado y Rol
+            Tabla de puntos por resultado y rol
           </h3>
           <div>
             <p className="mb-1.5 text-right text-xs font-medium text-ink-muted sm:hidden">
@@ -212,7 +220,7 @@ export default function ReglasPage() {
                 </thead>
                 <tbody className="divide-y divide-rule text-sm">
                   <tr>
-                    <td className="px-3.5 py-2.5 font-bold text-ink">
+                    <td className="px-3.5 py-2.5 font-bold text-comp-league-fg">
                       Liga
                     </td>
                     <td className="px-3.5 py-2.5 text-ink-muted">
@@ -232,7 +240,7 @@ export default function ReglasPage() {
                     </td>
                   </tr>
                   <tr className="bg-pitch-50/40">
-                    <td className="px-3.5 py-2.5 font-bold text-pitch-800">
+                    <td className="px-3.5 py-2.5 font-bold text-comp-cup-fg">
                       Copa
                     </td>
                     <td className="px-3.5 py-2.5 font-semibold text-pitch-800">
@@ -252,7 +260,7 @@ export default function ReglasPage() {
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-3.5 py-2.5 font-bold text-ink">
+                    <td className="px-3.5 py-2.5 font-bold text-comp-cup-fg">
                       Copa
                     </td>
                     <td className="px-3.5 py-2.5 font-semibold text-leather-700">
@@ -272,7 +280,7 @@ export default function ReglasPage() {
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-3.5 py-2.5 font-bold text-ink">
+                    <td className="px-3.5 py-2.5 font-bold text-comp-lolonmebol-fg">
                       LOLONMEBOL
                     </td>
                     <td className="px-3.5 py-2.5 text-ink-muted">
@@ -292,8 +300,8 @@ export default function ReglasPage() {
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-3.5 py-2.5 font-bold text-ink">
-                      Fecha Especial (F11)
+                    <td className="px-3.5 py-2.5 font-bold text-comp-f11-fg">
+                      Fecha especial (F11)
                     </td>
                     <td className="px-3.5 py-2.5 text-ink-muted">
                       Cualquier jugador
@@ -327,7 +335,7 @@ export default function ReglasPage() {
 
         <div className="space-y-3 border-t border-rule pt-5">
           <h3 className="font-display text-lg font-bold tracking-wide text-pitch-800">
-            Los 6 Criterios de Desempate (Tabla Anual e Histórica)
+            Los 6 criterios de desempate (tabla anual e histórica)
           </h3>
           <p className="text-sm text-ink-muted">
             Se aplican en orden estricto de prioridad para ordenar la Tabla
@@ -375,7 +383,7 @@ export default function ReglasPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2.5 rounded-md bg-paper p-4">
             <h3 className="font-display text-lg font-bold tracking-wide text-pitch-800">
-              Clasificación al Corte (9 Jugadores)
+              Clasificación al corte (9 jugadores)
             </h3>
             <ul className="space-y-2 text-sm leading-relaxed text-ink">
               <li>
@@ -402,7 +410,7 @@ export default function ReglasPage() {
 
           <div className="space-y-2.5 rounded-md bg-paper p-4">
             <h3 className="font-display text-lg font-bold tracking-wide text-pitch-800">
-              Distribución y Cuadro de Llaves (Ida y Vuelta)
+              Distribución y cuadro de llaves (ida y vuelta)
             </h3>
             <ul className="space-y-2 text-sm leading-relaxed text-ink">
               <li>
@@ -443,7 +451,7 @@ export default function ReglasPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-md bg-pitch-50 p-4 text-sm text-pitch-900">
             <h4 className="font-display text-base font-extrabold tracking-wide text-pitch-800">
-              Desempate por Ventaja Deportiva
+              Desempate por ventaja deportiva
             </h4>
             <p className="mt-1 leading-relaxed">
               En caso de <strong>empate en el marcador global</strong> tras los
@@ -457,7 +465,7 @@ export default function ReglasPage() {
 
           <div className="rounded-md bg-leather-50 p-4 text-sm text-ink">
             <h4 className="font-display text-base font-extrabold tracking-wide text-leather-700">
-              Casos Especiales: Bajas por Lesión y Reemplazos
+              Casos especiales: bajas por lesión y reemplazos
             </h4>
             <ul className="mt-1 space-y-1 leading-relaxed">
               <li>
@@ -484,7 +492,7 @@ export default function ReglasPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2 rounded-md bg-paper p-4">
             <h3 className="font-display text-lg font-bold tracking-wide text-pitch-800">
-              Supercopa Anual: LOLONMEBOL
+              Supercopa anual: LOLONMEBOL
             </h3>
             <ul className="space-y-2 text-sm leading-relaxed text-ink">
               <li>
@@ -508,7 +516,7 @@ export default function ReglasPage() {
 
           <div className="space-y-2 rounded-md bg-gold-50 p-4">
             <h3 className="font-display text-lg font-bold tracking-wide text-gold-700">
-              Palmarés Oficial y Estrellas (
+              Palmarés oficial y estrellas (
               <Star
                 className="inline h-3.5 w-3.5 fill-gold-500 text-gold-500 align-[-2px]"
                 aria-hidden="true"
@@ -580,7 +588,7 @@ export default function ReglasPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2 rounded-md bg-paper p-4">
             <h3 className="font-display text-lg font-bold tracking-wide text-pitch-800">
-              Regla General para Fechas especiales (F11)
+              Regla general para Fechas especiales (F11)
             </h3>
             <p className="text-sm leading-relaxed text-ink">
               Los encuentros conmemorativos de cancha grande (como{" "}
@@ -603,7 +611,7 @@ export default function ReglasPage() {
 
           <div className="space-y-2 rounded-md bg-leather-50 p-4">
             <h3 className="font-display text-lg font-bold tracking-wide text-leather-700">
-              Excepción Histórica: F11 Aniversario 2025
+              Excepción histórica: F11 Aniversario 2025
             </h3>
             <p className="text-sm leading-relaxed text-ink">
               Por resolución oficial de la primera temporada, el partido{" "}
@@ -630,7 +638,7 @@ export default function ReglasPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2 rounded-md bg-paper p-4">
             <h3 className="font-display text-lg font-bold tracking-wide text-pitch-800">
-              Planilla de Rendimientos y Calificaciones (1 a 10)
+              Planilla de rendimientos y calificaciones (1 a 10)
             </h3>
             <ul className="space-y-2 text-sm leading-relaxed text-ink">
               <li>
@@ -656,12 +664,13 @@ export default function ReglasPage() {
 
           <div className="space-y-2 rounded-md bg-paper p-4">
             <h3 className="font-display text-lg font-bold tracking-wide text-pitch-800">
-              Impacto de los Capitanes de Copa en Estadísticas
+              Impacto de los capitanes de Copa en estadísticas
             </h3>
             <p className="text-xs text-ink-muted">
               Aunque los dos capitanes de una llave de Copa no suman puntos ni
               PJ en la tabla de Liga durante su cruce, toda su actuación
-              individual sí cuenta para el laboratorio estadístico:
+              individual sí cuenta para el laboratorio estadístico y para su
+              registro individual de G-E-P y PG%:
             </p>
             <div className="overflow-x-auto border-y-2 border-editorial-rule bg-surface">
               <table className="w-full border-collapse text-left text-xs">
@@ -672,7 +681,7 @@ export default function ReglasPage() {
                   <tr className="border-b border-rule bg-surface-subtle font-bold text-ink">
                     <th scope="col" className="px-3 py-2">Métrica registrada</th>
                     <th scope="col" className="px-3 py-2 text-center">
-                      ¿Cuenta para el Capitán?
+                      ¿Cuenta para el capitán?
                     </th>
                   </tr>
                 </thead>
@@ -683,6 +692,14 @@ export default function ReglasPage() {
                     </td>
                     <td className="px-3 py-2 text-center font-bold text-crimson-600">
                       No
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="px-3 py-2 font-semibold text-ink">
+                      G-E-P, PG% individual y Efectividad (4/2/0)
+                    </td>
+                    <td className="px-3 py-2 text-center font-bold text-pitch-700">
+                      Sí
                     </td>
                   </tr>
                   <tr>
@@ -703,7 +720,7 @@ export default function ReglasPage() {
                   </tr>
                   <tr>
                     <td className="px-3 py-2 font-semibold text-ink">
-                      PJ Totales, Química, Wilson CT% e Historial
+                      PJ totales, Química, Wilson CT% e Historial
                     </td>
                     <td className="px-3 py-2 text-center font-bold text-pitch-700">
                       Sí
@@ -717,17 +734,17 @@ export default function ReglasPage() {
 
         <div className="space-y-3 border-t border-rule pt-5">
           <h3 className="font-display text-lg font-bold tracking-wide text-pitch-800">
-            Fórmulas del Laboratorio Estadístico (Química, Consistencia e
-            Historial)
+            Fórmulas del laboratorio estadístico (química, consistencia e
+            historial)
           </h3>
           <p className="text-sm text-ink-muted">
-            Todas las métricas pueden consultarse filtradas por temporada y por
-            modalidad de cancha (F5, F6, F7 o Todas) en la sección{" "}
+            Todas las métricas pueden consultarse filtradas por temporada,
+            competencia y modalidad de cancha (F5, F6, F7 o Todas) en la sección{" "}
             <Link
               href="/stats"
               className="font-semibold text-pitch-700 underline"
             >
-              Stats / Lab Grupal
+              Stats / Lab grupal
             </Link>
             .
           </p>
@@ -736,7 +753,7 @@ export default function ReglasPage() {
             <div className="space-y-1.5 rounded-md bg-paper p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="font-display text-base font-extrabold text-pitch-800">
-                  1. Química de Dupla (%)
+                  1. Química grupal (%)
                 </h4>
                 <code className="rounded-sm bg-surface px-2 py-0.5 text-xs font-bold text-pitch-800">
                   (V / PJ) × 100
@@ -747,7 +764,8 @@ export default function ReglasPage() {
                 empates suman en Partidos Jugados (
                 <code className="text-ink">PJ</code>), pero no en victorias (
                 <code className="text-ink">V</code>). En los rankings de mejores
-                y peores socios se exige un mínimo de 3 PJ juntos.
+                y peores socios se exige un mínimo de 3 PJ juntos (con opción
+                para incluir &lt; 3 PJ).
               </p>
             </div>
 
@@ -772,24 +790,24 @@ export default function ReglasPage() {
             <div className="space-y-1.5 rounded-md bg-paper p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="font-display text-base font-extrabold text-pitch-800">
-                  3. Efectividad Unificada (3 / 1 / 0)
+                  3. Efectividad (Liga 3/1/0 · Copa 4/2/0)
                 </h4>
                 <code className="rounded-sm bg-surface px-2 py-0.5 text-xs font-bold text-pitch-800">
-                  ((V×3 + E) / (PJ×3)) × 100
+                  (∑ pts / ∑ máx) × 100
                 </code>
               </div>
               <p className="text-xs leading-relaxed text-ink-muted">
-                Métrica complementaria seleccionable en el Lab Grupal que
-                pondera los empates como 1 punto sobre 3 posibles, homologando
-                todos los partidos (Liga, Copa o F11) bajo la escala estándar
-                3/1/0.
+                Métrica complementaria seleccionable en el Lab grupal que
+                pondera puntos obtenidos sobre los máximos posibles: Liga y
+                LOLONMEBOL puntúan 3/1/0 y Copa puntúa 4/2/0 (contando igual
+                para los capitanes).
               </p>
             </div>
 
             <div className="space-y-1.5 rounded-md bg-paper p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="font-display text-base font-extrabold text-pitch-800">
-                  4. Historial Mano a Mano (V − D)
+                  4. Historial mano a mano (V − D)
                 </h4>
                 <code className="rounded-sm bg-surface px-2 py-0.5 text-xs font-bold text-pitch-800">
                   Victorias − Derrotas
@@ -816,7 +834,7 @@ export default function ReglasPage() {
         <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
           <div className="space-y-1">
             <h1 className="font-display text-2xl font-extrabold tracking-wide text-white sm:text-3xl">
-              Reglamento Oficial · LOLONMEBOL
+              Reglamento oficial · LOLONMEBOL
             </h1>
             <p className="max-w-2xl text-sm text-pitch-100">
               Especificación deportiva oficial para la Liga, Copa,
@@ -830,14 +848,14 @@ export default function ReglasPage() {
               className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-white/20 bg-pitch-900/60 px-3 text-xs font-semibold text-pitch-50 transition-colors hover:border-gold-400/60 hover:bg-pitch-900"
             >
               <BarChart3 className="h-3.5 w-3.5 text-gold-400" />
-              Ver Lab Grupal
+              Ver lab grupal
             </Link>
             <Link
               href="/partidos"
               className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-white/20 bg-pitch-900/60 px-3 text-xs font-semibold text-pitch-50 transition-colors hover:border-gold-400/60 hover:bg-pitch-900"
             >
               <Trophy className="h-3.5 w-3.5 text-gold-400" />
-              Ver Partidos
+              Ver partidos
             </Link>
           </div>
         </div>

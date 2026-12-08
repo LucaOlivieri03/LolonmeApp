@@ -22,6 +22,10 @@ import {
   RivalsChart,
   TeammatesChart,
 } from "./StatsCharts";
+import {
+  getChemistryVerdict,
+  type ChemistryVerdictTier,
+} from "@/lib/stats/chemistry";
 import { PlayerCombobox } from "@/components/tournament/PlayerCombobox";
 import type { MatchModality, Season } from "@/lib/types/domain";
 import type {
@@ -83,31 +87,31 @@ const METRIC_DEFINITIONS: Record<MetricKey, MetricDefinition> = {
   },
   h2h: {
     key: "h2h",
-    title: "Historial Mano a Mano (V − D)",
+    title: "Historial mano a mano (V − D)",
     description:
       "Diferencia neta de victorias menos derrotas cuando dos jugadores se enfrentan en equipos rivales (los empates no alteran el balance).",
-    formula: "Balance Mano a Mano = V_jugador − V_rival",
+    formula: "Balance mano a mano = V_jugador − V_rival",
     example:
       "Ejemplo: si en 6 cruces como rivales ganaste 4, empataron 1 y perdiste 1, el balance es 4 − 1 = +3.",
   },
   pgPct: {
     key: "pgPct",
-    title: "PG% (Porcentaje de Victorias)",
+    title: "PG% (Porcentaje de victorias)",
     description:
-      "Proporción de partidos ganados por el jugador sobre el total de partidos computados en la tabla seleccionada.",
-    formula: "PG% = (PG / PJ) × 100",
+      "Proporción de partidos ganados sobre el total de G-E-P (incluye partidos capitaneados en Copa aunque no sumen PJ en tabla).",
+    formula: "PG% = (G / (G + E + P)) × 100",
     example:
-      "Ejemplo: con 12 victorias en 20 partidos jugados en tabla, PG% = (12 / 20) × 100 = 60%.",
+      "Ejemplo: con 12 victorias en 20 partidos computados en G-E-P, PG% = (12 / 20) × 100 = 60%.",
   },
   avgRating: {
     key: "avgRating",
-    title: "Calif. Prom (Calificación Promedio)",
+    title: "Calif. prom (Calificación promedio)",
     description:
       "Promedio aritmético de las puntuaciones individuales recibidas por el jugador en las fechas con calificación registrada.",
     formula:
-      "Calif. Prom = (∑ calificaciones registradas) / N_partidos_calificados",
+      "Calif. prom = (∑ calificaciones registradas) / N_partidos_calificados",
     example:
-      "Ejemplo: si recibió puntajes de 7.5, 8.0 y 8.5 en tres fechas calificadas, su Calif. Prom es 24.0 / 3 = 8,00.",
+      "Ejemplo: si recibió puntajes de 7.5, 8.0 y 8.5 en tres fechas calificadas, su Calif. prom es 24.0 / 3 = 8,00.",
   },
   minThreshold: {
     key: "minThreshold",
@@ -176,39 +180,12 @@ function MetricFormulaPanel({
   );
 }
 
-interface ChemistryVerdict {
-  label: string;
-  badgeClass: string;
-}
-
-function getChemistryVerdict(
-  pct: number,
-  matchesTogether: number
-): ChemistryVerdict | null {
-  if (matchesTogether < 2) return null;
-  if (pct >= 75) {
-    return {
-      label: "Dupla de Selección",
-      badgeClass: "border-pitch-200 bg-pitch-50 text-pitch-800",
-    };
-  }
-  if (pct >= 55) {
-    return {
-      label: "Sociedad Confiable",
-      badgeClass: "border-navy-100 bg-navy-50 text-navy-800",
-    };
-  }
-  if (pct >= 35) {
-    return {
-      label: "Química Irregular",
-      badgeClass: "border-leather-500/40 bg-leather-50 text-leather-700",
-    };
-  }
-  return {
-    label: "Mejor de Rivales",
-    badgeClass: "border-crimson-600/30 bg-crimson-50 text-crimson-700",
-  };
-}
+const CHEMISTRY_VERDICT_BADGE_CLASS: Record<ChemistryVerdictTier, string> = {
+  elite: "border-pitch-200 bg-pitch-50 text-pitch-800",
+  reliable: "border-navy-100 bg-navy-50 text-navy-800",
+  irregular: "border-leather-500/40 bg-leather-50 text-leather-700",
+  low: "border-crimson-600/30 bg-crimson-50 text-crimson-700",
+};
 
 export interface StatsInteractiveViewProps {
   initialTab: StatsTab;
@@ -335,7 +312,7 @@ export function StatsInteractiveView({
     ];
     if (showEffectiveness310) {
       items.push({
-        name: "Efect. 3/1/0",
+        name: "Efectividad",
         value: Number(lab.subgroup.effectiveness310Pct.toFixed(1)),
         fill: "var(--theme-chart-tertiary)",
       });
@@ -392,7 +369,11 @@ export function StatsInteractiveView({
   };
 
   const labVerdict = lab.subgroup
-    ? getChemistryVerdict(lab.subgroup.chemistryPct, lab.subgroup.matchesPlayed)
+    ? getChemistryVerdict(
+        lab.subgroup.chemistryPct,
+        lab.subgroup.matchesPlayed,
+        lab.selectedPlayerIds.length
+      )
     : null;
 
   return (
@@ -431,7 +412,7 @@ export function StatsInteractiveView({
             )}
           >
             <FlaskConical className="h-4 w-4" />
-            Lab Grupal
+            Lab grupal
           </button>
           <button
             ref={playerTabRef}
@@ -723,7 +704,7 @@ export function StatsInteractiveView({
                         <span
                           className={cn(
                             "rounded-sm border px-2 py-0.5 text-[11px] font-bold",
-                            labVerdict.badgeClass
+                            CHEMISTRY_VERDICT_BADGE_CLASS[labVerdict.tier]
                           )}
                         >
                           {labVerdict.label}
@@ -1049,8 +1030,9 @@ export function StatsInteractiveView({
               </div>
               {teammatesChartData.length === 0 ? (
                 <p className="py-6 text-center text-sm text-ink-muted">
-                  Se necesitan al menos 3 partidos juntos con este filtro para
-                  calcular socios.
+                  {includeLowSample
+                    ? "No hay partidos juntos registrados con este filtro."
+                    : "Se necesitan al menos 3 partidos juntos con este filtro para calcular socios."}
                 </p>
               ) : (
                 <>
@@ -1060,7 +1042,8 @@ export function StatsInteractiveView({
                       ({ playerId, displayName, stats }) => {
                         const verdict = getChemistryVerdict(
                           stats.chemistryPct,
-                          stats.matchesTogether
+                          stats.matchesTogether,
+                          2
                         );
                         return (
                           <li
@@ -1078,7 +1061,7 @@ export function StatsInteractiveView({
                                 <span
                                   className={cn(
                                     "rounded-sm border px-1.5 py-0.5 text-[10px] font-bold",
-                                    verdict.badgeClass
+                                    CHEMISTRY_VERDICT_BADGE_CLASS[verdict.tier]
                                   )}
                                 >
                                   {verdict.label}
@@ -1117,8 +1100,9 @@ export function StatsInteractiveView({
               </div>
               {rivalsChartData.length === 0 ? (
                 <p className="py-6 text-center text-sm text-ink-muted">
-                  Se necesitan al menos 3 enfrentamientos como rivales con este
-                  filtro.
+                  {includeLowSample
+                    ? "No hay enfrentamientos como rivales con este filtro."
+                    : "Se necesitan al menos 3 enfrentamientos como rivales con este filtro."}
                 </p>
               ) : (
                 <>

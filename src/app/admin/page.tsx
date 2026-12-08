@@ -24,7 +24,7 @@ export default async function AdminPage() {
             <Shield className="mt-0.5 h-6 w-6 shrink-0 text-gold-400" />
             <div>
               <h1 className="font-display text-2xl font-extrabold tracking-wide text-white sm:text-3xl">
-                Panel de Administración
+                Panel de administración
               </h1>
               <p className="text-xs text-pitch-100">
                 Acceso protegido por sesión oficial · Rol actual:{" "}
@@ -37,11 +37,11 @@ export default async function AdminPage() {
         <div className="rounded-lg border border-crimson-600/35 bg-surface p-8 text-center">
           <Lock className="mx-auto h-8 w-8 text-crimson-600" />
           <h2 className="font-display mt-2 text-xl font-bold tracking-wide text-ink">
-            Acceso Restringido · {ROLE_LABELS[vm.role]}
+            Acceso restringido · {ROLE_LABELS[vm.role]}
           </h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-ink-muted">
             Solo los usuarios con rol <strong className="text-ink">Admin</strong>{" "}
-            o <strong className="text-ink">Jugador Autorizado</strong> pueden
+            o <strong className="text-ink">Jugador autorizado</strong> pueden
             operar el panel de administración.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">

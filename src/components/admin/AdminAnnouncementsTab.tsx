@@ -25,7 +25,7 @@ const MATCH_TYPE_LABELS: Record<MatchType, string> = {
   league_tiebreaker: "Desempate Liga",
   cup: "Copa",
   lolonmebol: "LOLONMEBOL",
-  special_f11: "Fecha Especial F11",
+  special_f11: "Fecha especial F11",
 };
 
 interface AdminAnnouncementsTabProps {
@@ -163,7 +163,7 @@ export function AdminAnnouncementsTab({
         <section className="space-y-3 rounded-lg border border-rule bg-surface p-4">
           <h2 className="font-display flex items-center gap-2 text-xl font-bold tracking-wide text-ink">
             <Megaphone className="h-5 w-5 text-pitch-700" />
-            Nuevo Anuncio
+            Nuevo anuncio
           </h2>
           <form onSubmit={handleAddAnnouncement} className="space-y-2.5">
             <input
@@ -250,7 +250,7 @@ export function AdminAnnouncementsTab({
         <section className="space-y-3 rounded-lg border border-rule bg-surface p-4">
           <h2 className="font-display flex items-center gap-2 text-xl font-bold tracking-wide text-ink">
             <CalendarPlus className="h-5 w-5 text-navy-700" />
-            Nuevo Evento de Calendario
+            Nuevo evento de calendario
           </h2>
           <form onSubmit={handleAddEvent} className="space-y-2.5">
             <select

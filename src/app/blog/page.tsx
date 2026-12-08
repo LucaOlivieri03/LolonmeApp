@@ -7,7 +7,7 @@ export default function BlogPage() {
       <header className="border-b border-rule pb-4">
         <h1 className="font-display flex items-center gap-2 text-3xl font-extrabold tracking-wide text-ink">
           <MessageSquare className="h-6 w-6 text-pitch-700" />
-          Blog de Jugadores
+          Blog de jugadores
         </h1>
         <p className="mt-0.5 text-sm text-ink-muted">
           Foro global por tópicos · Previsto para Fase 2
@@ -34,7 +34,7 @@ export default function BlogPage() {
               href="/stats"
               className="inline-flex min-h-11 items-center gap-2 rounded-md border border-rule bg-paper px-4 text-sm font-semibold text-ink transition-colors hover:border-rule-strong"
             >
-              Explorar Lab Grupal
+              Explorar lab grupal
             </Link>
           </div>
         </div>

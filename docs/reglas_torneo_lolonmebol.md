@@ -1,7 +1,7 @@
 # Reglamento Oficial y Reglas de Cálculo — LOLONMEBOL (v3 — Definitivo)
 
 > [!NOTE]
-> **Estado del documento**: Validado integralmente con el Presidente de LOLONMEBOL. Especificación deportiva definitiva para el motor de cálculo y reglas de **LolonmeApp**.
+> **Estado del documento**: Validado integralmente con el Presidente de LOLONMEBOL. Especificación deportiva definitiva para el motor de cálculo y reglas de **LOLONMEAPP**.
 
 ---
 

@@ -1041,9 +1041,9 @@ export async function parseLolonmebolWorkbook(
         m.matchType === "cup"
           ? `Copa — Fecha ${m.matchNumber ?? ""}`.trim()
           : m.matchType === "lolonmebol"
-            ? "Final LOLONMEBOL"
+            ? "LOLONMEBOL"
             : m.matchType === "special_f11"
-              ? m.notes || "Fecha Especial F11"
+              ? m.notes || "Fecha especial F11"
               : `Liga — Fecha ${m.matchNumber ?? ""}`.trim(),
       description: m.notes ?? undefined,
       eventDate: m.matchDate,
@@ -1056,7 +1056,7 @@ export async function parseLolonmebolWorkbook(
   const announcements: Announcement[] = [
     {
       id: "ann-welcome",
-      title: "Bienvenidos a LolonmeApp Oficial",
+      title: "Bienvenidos a LOLONMEAPP oficial",
       body: "Ya están cargadas las temporadas 2025 y 2026 directamente desde LOLONMEBOL.xlsx. Consultá tablas, Copa, química y consistencia desde el celular.",
       isPinned: true,
       createdAt: new Date().toISOString(),

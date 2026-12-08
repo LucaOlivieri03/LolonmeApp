@@ -1,4 +1,4 @@
-# Documentación de Negocio y Producto — LolonmeApp (v2 — Definitiva)
+# Documentación de Negocio y Producto — LOLONMEAPP (v2 — Definitiva)
 
 > [!NOTE]
 > **Estado del documento**: Alcance funcional y decisiones de negocio cerradas. Listo para pasar a diseño técnico e implementación por fases.
@@ -7,7 +7,7 @@
 
 ## 1. Visión del Producto
 
-**LolonmeApp** es el hub digital **mobile-first** (Web App instalable — **PWA**) del torneo de fútbol **LOLONMEBOL**. Sus pilares son:
+**LOLONMEAPP** es el hub digital **mobile-first** (Web App instalable — **PWA**) del torneo de fútbol **LOLONMEBOL**. Sus pilares son:
 
 1. **Gestión centralizada del torneo**: Fechas, formaciones, resultados, Liga, Copa (automática y 100% editable), Final LOLONMEBOL, fechas especiales y Pozo.
 2. **Experiencia rica para los jugadores**: Estadísticas personales, filtros grupales avanzados (Química, Consistencia Wilson, Historial H2H), club preferido vía API de fútbol, votación transparente de MVP/calificaciones, blog por tópicos y galería de partidos.

@@ -373,7 +373,7 @@ export function AdminPozoTab({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-xl font-bold tracking-wide text-ink">
-            Pozo y Premios (Exclusivo Admin)
+            Pozo y premios (exclusivo Admin)
           </h2>
           <p className="text-xs text-ink-muted">
             Cuota configurable por mes · Saldo automático en ARS
@@ -744,7 +744,7 @@ export function AdminPozoTab({
         className="border-t-2 border-editorial-rule pt-4"
       >
         <h3 className="font-display mb-3 text-lg font-bold tracking-wide text-ink">
-          Registrar Gasto, Premio o Rendimiento
+          Registrar gasto, premio o rendimiento
         </h3>
         <div className="grid gap-2.5 sm:grid-cols-4">
           <select

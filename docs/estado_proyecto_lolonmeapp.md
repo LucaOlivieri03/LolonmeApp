@@ -1,6 +1,6 @@
-# Estado del Proyecto — LolonmeApp (LOLONMEBOL)
+# Estado del Proyecto — LOLONMEAPP (LOLONMEBOL)
 
-**LolonmeApp** completó la **Fase 1 (MVP Core)**, la migración a **arquitectura modular server-first con Supabase PostgreSQL + Auth**, el **rework estético integral ("Boletín Oficial de Federación en Cancha")**, el **overhaul mobile con selector de 3 temas**, la **pizarra táctica interactiva en partidos** y el sistema de **votación post-partido transparente**.
+**LOLONMEAPP** completó la **Fase 1 (MVP Core)**, la migración a **arquitectura modular server-first con Supabase PostgreSQL + Auth**, el **rework estético integral ("Boletín Oficial de Federación en Cancha")**, el **overhaul mobile con selector de 3 temas**, la **pizarra táctica interactiva en partidos** y el sistema de **votación post-partido transparente**.
 
 ---
 

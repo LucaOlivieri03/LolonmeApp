@@ -1,5 +1,5 @@
 ---
-name: LolonmeApp — LOLONMEBOL
+name: LOLONMEAPP — LOLONMEBOL
 description: Official South American football federation matchday dossier grounded on pitch-line geometry.
 colors:
   federation-pitch: "#0a4a28"
@@ -75,13 +75,13 @@ components:
     padding: "10px 12px"
 ---
 
-# Design System: LolonmeApp — LOLONMEBOL
+# Design System: LOLONMEAPP — LOLONMEBOL
 
 ## Overview
 
 **Creative North Star: "Almanaque Editorial de Federación en Cancha"**
 
-LolonmeApp treats an amateur friends' football league with the structural authority of a South American football federation matchday almanac grounded on the pitch. Rather than floating shadowed SaaS cards on generic gray backgrounds, the interface rests on crisp warm editorial paper (`#f5f2ea`) divided by `2px` editorial ink rules and `1px` architectural hairlines, anchored by a committed Federation Pitch Green masthead (`LOLONMEAPP`) and Tournament Gold trims.
+LOLONMEAPP treats an amateur friends' football league with the structural authority of a South American football federation matchday almanac grounded on the pitch. Rather than floating shadowed SaaS cards on generic gray backgrounds, the interface rests on crisp warm editorial paper (`#f5f2ea`) divided by `2px` editorial ink rules and `1px` architectural hairlines, anchored by a committed Federation Pitch Green masthead (`LOLONMEAPP`) and Tournament Gold trims.
 
 Information density and one-handed post-match speed govern every layout decision. Standings rise immediately above the fold on mobile with a 1-tap `Posiciones | Rendimiento` column toggle (zero horizontal scroll), Cup rounds flow horizontally with visual connectors, and every interactive target respects comfortable thumb ergonomics. Generic corporate dashboards, neon mint dark themes, and nested card stacks are explicitly rejected.
 
