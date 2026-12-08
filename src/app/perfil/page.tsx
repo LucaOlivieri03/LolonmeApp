@@ -23,8 +23,8 @@ import {
 
 const ROLE_LABELS: Record<PlayerRole, string> = {
   admin: "Presidente / Admin",
-  authorized: "Jugador Autorizado",
-  player: "Jugador Oficial",
+  authorized: "Jugador autorizado",
+  player: "Jugador oficial",
   guest: "Invitado (sin sesión)",
 };
 
@@ -224,7 +224,7 @@ export default async function PerfilPage({ searchParams }: PerfilPageProps) {
 
                       <div className="rounded-md bg-paper p-3.5">
                         <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
-                          Tabla Histórica Acumulada
+                          Tabla histórica acumulada
                         </span>
                         {vm.historicalRow ? (
                           <div className="mt-2 flex items-baseline justify-between">
@@ -294,7 +294,7 @@ export default async function PerfilPage({ searchParams }: PerfilPageProps) {
                           className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-rule bg-paper px-3.5 text-xs font-bold text-ink transition-colors hover:border-pitch-700"
                         >
                           <Shield className="h-4 w-4 text-pitch-700" />
-                          Abrir Panel Admin
+                          Abrir panel admin
                         </Link>
                       )}
                     </div>
@@ -305,11 +305,11 @@ export default async function PerfilPage({ searchParams }: PerfilPageProps) {
                 <aside className="rounded-lg border border-rule bg-surface p-4">
                   <h2 className="font-display flex items-center gap-2 border-b border-rule pb-2 text-lg font-bold tracking-wide text-ink">
                     <Trophy className="h-4 w-4 text-gold-600" />
-                    Palmarés y Estrellas ({vm.titles.length})
+                    Palmarés y estrellas ({vm.titles.length})
                   </h2>
                   {vm.titles.length === 0 ? (
                     <p className="py-6 text-xs leading-relaxed text-ink-muted">
-                      Todavía no registrás títulos oficiales (Liga, Copa o Final
+                      Todavía no registrás títulos oficiales (Liga, Copa o
                       LOLONMEBOL) en el palmarés histórico.
                     </p>
                   ) : (
@@ -385,6 +385,7 @@ export default async function PerfilPage({ searchParams }: PerfilPageProps) {
                     <div className="flex items-center gap-3 text-xs">
                       {shouldShowGoalsAssists({
                         matchDate: m.matchDate,
+                        matchType: m.matchType,
                         goals: m.goals,
                         assists: m.assists,
                       }) && (

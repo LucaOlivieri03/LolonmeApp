@@ -389,8 +389,8 @@ const MATCH_TYPE_CALENDAR_LABELS: Record<MatchType, string> = {
   league: "Liga",
   league_tiebreaker: "Desempate Liga",
   cup: "Copa",
-  lolonmebol: "Final LOLONMEBOL",
-  special_f11: "Fecha Especial F11",
+  lolonmebol: "LOLONMEBOL",
+  special_f11: "Fecha especial F11",
 };
 
 function matchTypeToCalendarEventType(matchType: MatchType): CalendarEventType {

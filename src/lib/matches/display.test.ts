@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatMatchScoreBadge,
+  isUpcomingMatch,
   shouldShowGoalsAssists,
 } from "./display";
 
@@ -36,6 +37,41 @@ describe("formatMatchScoreBadge (#34)", () => {
         resultOutcome: "A",
       })
     ).toBe("12 – 7");
+  });
+});
+
+describe("isUpcomingMatch", () => {
+  it("returns false for 2025 completed matches whose 'Ganó Eq. A' badge is omitted", () => {
+    expect(
+      isUpcomingMatch({
+        matchDate: "2025-12-16",
+        teamAScore: null,
+        teamBScore: null,
+        resultOutcome: "A",
+      })
+    ).toBe(false);
+  });
+
+  it("returns true for scheduled matches without scores or outcome", () => {
+    expect(
+      isUpcomingMatch({
+        matchDate: "2026-12-20",
+        teamAScore: null,
+        teamBScore: null,
+        resultOutcome: null,
+      })
+    ).toBe(true);
+  });
+
+  it("returns false for played matches with scores", () => {
+    expect(
+      isUpcomingMatch({
+        matchDate: "2026-02-04",
+        teamAScore: 12,
+        teamBScore: 7,
+        resultOutcome: "A",
+      })
+    ).toBe(false);
   });
 });
 

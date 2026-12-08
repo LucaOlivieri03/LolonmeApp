@@ -26,6 +26,7 @@ import type {
 import { cn, formatDateEs } from "@/lib/utils";
 import {
   formatMatchScoreBadge,
+  isUpcomingMatch,
   shouldShowGoalsAssists,
 } from "@/lib/matches/display";
 
@@ -206,12 +207,38 @@ export function PartidosInteractiveView({
           >
             {(
               [
-                { id: "ALL", label: "Todos" },
-                { id: "league", label: "Liga" },
-                { id: "league_tiebreaker", label: "Desempate" },
-                { id: "cup", label: "Copa" },
-                { id: "special_f11", label: "Fechas especiales" },
-                { id: "lolonmebol", label: "LOLONMEBOL" },
+                {
+                  id: "ALL",
+                  label: "Todos",
+                  activeClass: "border-pitch-800 bg-pitch-800 text-white",
+                },
+                {
+                  id: "league",
+                  label: "Liga",
+                  activeClass: "border-comp-league bg-comp-league text-white",
+                },
+                {
+                  id: "league_tiebreaker",
+                  label: "Desempate",
+                  activeClass: "border-comp-league bg-comp-league text-white",
+                },
+                {
+                  id: "cup",
+                  label: "Copa",
+                  activeClass: "border-comp-cup bg-comp-cup text-white",
+                },
+                {
+                  id: "special_f11",
+                  label: "Fechas especiales",
+                  activeClass:
+                    "border-comp-f11 bg-comp-f11-bg text-comp-f11-fg",
+                },
+                {
+                  id: "lolonmebol",
+                  label: "LOLONMEBOL",
+                  activeClass:
+                    "border-comp-lolonmebol bg-comp-lolonmebol text-white",
+                },
               ] as const
             ).map((item) => (
               <button
@@ -222,7 +249,7 @@ export function PartidosInteractiveView({
                 className={cn(
                   "min-h-10 shrink-0 whitespace-nowrap rounded-md border px-3 text-sm font-semibold transition-colors",
                   selectedType === item.id
-                    ? "border-pitch-800 bg-pitch-800 text-white"
+                    ? item.activeClass
                     : "border-rule bg-paper text-ink-muted hover:border-rule-strong hover:text-ink"
                 )}
               >
@@ -461,6 +488,7 @@ export function PartidosInteractiveView({
                     {(() => {
                       const badge = scoreLabel(m);
                       if (!badge) {
+                        if (!isUpcomingMatch(m)) return null;
                         return (
                           <span className="rounded-md border border-leather-500/45 bg-leather-50 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-leather-700">
                             Próximo

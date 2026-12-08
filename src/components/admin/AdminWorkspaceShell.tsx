@@ -296,7 +296,7 @@ export function AdminWorkspaceShell({
     <div className="space-y-5">
       <header className="border-b-2 border-editorial-rule pb-4">
         <h1 className="font-display text-2xl font-extrabold tracking-wide text-ink sm:text-3xl">
-          Panel de Administración
+          Panel de administración
         </h1>
         <p className="mt-0.5 text-xs text-ink-muted">
           Sesión autenticada

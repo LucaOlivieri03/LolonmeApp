@@ -66,7 +66,7 @@ export function AppHeader({
   const canAccessAdmin = role === "admin" || role === "authorized";
 
   const profileLabel = isAuthenticated
-    ? (displayName ?? "Mi Cuenta")
+    ? (displayName ?? "Mi cuenta")
     : "Perfil";
 
   return (
@@ -136,8 +136,8 @@ export function AppHeader({
           <ThemeSwitcher initialTheme={initialTheme} />
           <Link
             href="/perfil"
-            title={isAuthenticated ? `Mi Perfil (${profileLabel})` : "Mi Perfil"}
-            aria-label={isAuthenticated ? `Mi Perfil (${profileLabel})` : "Mi Perfil"}
+            title={isAuthenticated ? `Mi perfil (${profileLabel})` : "Mi perfil"}
+            aria-label={isAuthenticated ? `Mi perfil (${profileLabel})` : "Mi perfil"}
             aria-current={isPerfilActive ? "page" : undefined}
             className={cn(
               "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-sm border px-2 text-xs font-semibold transition-colors xl:px-2.5",
@@ -157,8 +157,8 @@ export function AppHeader({
           {canAccessAdmin && (
             <Link
               href="/admin"
-              title="Panel de Administración"
-              aria-label="Panel de Administración"
+              title="Panel de administración"
+              aria-label="Panel de administración"
               aria-current={isAdminActive ? "page" : undefined}
               className={cn(
                 "inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-sm border px-2 text-xs font-semibold transition-colors xl:px-2.5",

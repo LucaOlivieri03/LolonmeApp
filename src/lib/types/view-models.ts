@@ -184,6 +184,7 @@ export interface ProfileRecentMatchItem {
   id: string;
   matchNumber: number | null;
   matchDate: string;
+  matchType?: MatchType;
   notes?: string | null;
   team: "A" | "B";
   isMvp: boolean;

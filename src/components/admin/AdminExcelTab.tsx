@@ -94,7 +94,7 @@ export function AdminExcelTab() {
             <FileSpreadsheet className="mt-0.5 h-5 w-5 shrink-0 text-pitch-700" />
             <div>
               <h2 className="font-display text-xl font-bold tracking-wide text-ink">
-                Importador Oficial de Excel (LOLONMEBOL.xlsx)
+                Importador oficial de Excel (LOLONMEBOL.xlsx)
               </h2>
               <p className="text-xs text-ink-muted">
                 Subí el archivo → Revisá el Dry-Run contra PostgreSQL → Confirmá
@@ -148,7 +148,7 @@ export function AdminExcelTab() {
         <section className="space-y-4 rounded-lg border border-pitch-700/35 bg-surface p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-lg font-bold tracking-wide text-ink">
-              Vista Previa en Servidor (Dry-Run / Diff)
+              Vista previa en servidor (Dry-Run / Diff)
             </h3>
             {selectedFile && (
               <span className="text-xs font-semibold text-ink-muted">

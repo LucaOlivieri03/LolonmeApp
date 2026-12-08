@@ -1,4 +1,4 @@
-# LolonmeApp — Torneo Oficial LOLONMEBOL
+# LOLONMEAPP — Torneo oficial LOLONMEBOL
 
 Aplicación web mobile-first para gestionar el torneo LOLONMEBOL: Tabla Anual e Histórica, Copa LOLONMEBOL, Laboratorio de Estadísticas, Calendario, Reglas, Perfil y Administración.
 

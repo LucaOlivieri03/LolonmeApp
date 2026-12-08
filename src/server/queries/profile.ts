@@ -67,6 +67,7 @@ export function buildLinkedProfileViewModel(
       id: match.id,
       matchNumber: match.matchNumber,
       matchDate: match.matchDate,
+      matchType: match.matchType,
       ...(match.notes !== undefined && match.notes !== null
         ? { notes: match.notes }
         : {}),
@@ -98,7 +99,7 @@ export function buildLinkedProfileViewModel(
       role: effectiveRole,
       email: session.email,
     },
-    activeSeasonName: activeSeason?.name ?? "Temporada Actual",
+    activeSeasonName: activeSeason?.name ?? "Temporada actual",
     annualRow,
     historicalRow,
     titles,

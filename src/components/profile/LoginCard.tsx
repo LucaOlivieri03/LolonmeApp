@@ -315,7 +315,7 @@ export function LoginCard({
           className="mt-2.5 inline-flex min-h-10 items-center gap-2 rounded-md border border-rule bg-paper px-4 text-xs font-semibold text-ink transition-colors hover:border-pitch-700"
         >
           <BarChart3 className="h-4 w-4 text-pitch-700" />
-          Ir a Stats por Jugador
+          Ir a stats por jugador
         </Link>
       </div>
     </section>

@@ -18,6 +18,18 @@ export function getMatchYear(matchDate: string): number {
 }
 
 /**
+ * Returns true only when a match has not been played yet (no numeric score and no outcome).
+ * Used to avoid showing "Próximo" on completed 2025 matches whose "Ganó Eq. A" badge is omitted.
+ */
+export function isUpcomingMatch(m: MatchScoreDisplayInput): boolean {
+  return (
+    m.teamAScore === null &&
+    m.teamBScore === null &&
+    m.resultOutcome === null
+  );
+}
+
+/**
  * Returns the badge text for a match score, or null when the badge should be omitted.
  * In 2025 matches without exact scores, "Ganó Eq. A" is omitted because Team A is always the winner.
  */

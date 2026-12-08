@@ -29,7 +29,7 @@ const MATCH_TYPE_LABELS: Record<MatchType, string> = {
   league_tiebreaker: "Desempate Liga",
   cup: "Copa",
   lolonmebol: "LOLONMEBOL",
-  special_f11: "Fecha Especial F11",
+  special_f11: "Fecha especial F11",
 };
 
 interface AdminMatchesTabProps {
@@ -369,7 +369,7 @@ export function AdminMatchesTab({
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <h2 className="font-display flex items-center gap-2 text-xl font-bold tracking-wide text-ink">
             <PlusCircle className="h-5 w-5 text-pitch-700" />
-            Cargar Nuevo Partido
+            Cargar nuevo partido
           </h2>
 
           <div
@@ -427,7 +427,7 @@ export function AdminMatchesTab({
           >
             <option value="league">Liga</option>
             <option value="cup">Copa</option>
-            <option value="special_f11">Fecha Especial F11</option>
+            <option value="special_f11">Fecha especial F11</option>
             <option value="league_tiebreaker">Desempate Liga</option>
             <option value="lolonmebol">LOLONMEBOL</option>
           </select>
@@ -735,7 +735,7 @@ export function AdminMatchesTab({
       <section className="rounded-lg border border-rule bg-surface p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-lg font-bold tracking-wide text-ink">
-            Todos los Partidos ({filteredMatches.length})
+            Todos los partidos ({filteredMatches.length})
           </h3>
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <div className="w-full sm:w-56">

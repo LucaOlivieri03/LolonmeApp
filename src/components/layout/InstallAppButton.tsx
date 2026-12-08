@@ -227,7 +227,7 @@ export function InstallAppButton() {
             />
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-bold text-ink">
-                Instala LOLONMEBOL en tu iPhone
+                Instala LOLONMEAPP en tu iPhone
               </p>
               <p className="text-[11px] leading-snug text-ink-muted">
                 Ábrela en pantalla completa desde tu inicio.
@@ -284,7 +284,7 @@ export function InstallAppButton() {
                       id="install-pwa-title"
                       className="font-display text-lg font-bold tracking-wide text-ink"
                     >
-                      Descargar LOLONMEBOL
+                      Descargar LOLONMEAPP
                     </h2>
                     <p className="text-xs text-ink-muted">
                       Úsala como app en pantalla completa
@@ -341,7 +341,7 @@ export function InstallAppButton() {
                         </span>
                         <div className="min-w-0 flex-1 text-xs leading-relaxed text-ink">
                           Toca <strong>Agregar</strong> arriba a la derecha. El
-                          ícono de LOLONMEBOL aparecerá en tu pantalla de inicio.
+                          ícono de LOLONMEAPP aparecerá en tu pantalla de inicio.
                         </div>
                       </li>
                     </ol>

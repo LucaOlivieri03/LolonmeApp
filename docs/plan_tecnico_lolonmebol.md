@@ -1,4 +1,4 @@
-# Plan Técnico y Arquitectura — LolonmeApp
+# Plan Técnico y Arquitectura — LOLONMEAPP
 
 > [!NOTE]
 > Documento técnico de referencia basado en el reglamento definitivo (`docs/reglas_torneo_lolonmebol.md`) y la documentación de negocio (`docs/documentacion_negocio_lolonmebol.md`). Refleja la arquitectura implementada en producción (Fase 1 + migración server-first + Google OAuth + Pizarra táctica + Votación post-partido) y el diseño pendiente de Fase 2–3.

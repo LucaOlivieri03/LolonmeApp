@@ -15,7 +15,7 @@ web
 
 ## Product Purpose
 
-**LolonmeApp** is the official mobile-first digital hub (installable PWA) for the **LOLONMEBOL** amateur football tournament. It replaces manual spreadsheet distribution with a live, transparent home for annual and historical standings, automatic yet manually editable Cup brackets, post-match MVP/rating voting, advanced teammate/rival analytics, and league operations — while maintaining `$0/month` infrastructure costs and continuous backwards compatibility with `LOLONMEBOL.xlsx`.
+**LOLONMEAPP** is the official mobile-first digital hub (installable PWA) for the **LOLONMEBOL** amateur football tournament. It replaces manual spreadsheet distribution with a live, transparent home for annual and historical standings, automatic yet manually editable Cup brackets, post-match MVP/rating voting, advanced teammate/rival analytics, and league operations — while maintaining `$0/month` infrastructure costs and continuous backwards compatibility with `LOLONMEBOL.xlsx`.
 
 Success means players can check tables, brackets, stats, and vote effortlessly on their phones right after a match, while the Admin and Authorized Players can record matchdays and manage the season without friction or recurring hosting fees.
 
@@ -45,7 +45,7 @@ Purpose-built around LOLONMEBOL's exact tournament rules rather than generic lea
 
 ## Brand Commitments
 
-- **Name:** **LolonmeApp** for **LOLONMEBOL**.
+- **Name:** **LOLONMEAPP** for **LOLONMEBOL**.
 - **Language & Voice:** Spanish (`es`). Official football-federation energy with tongue-in-cheek football banter — CONMEBOL-style seriousness applied to a friends' league.
 - **Official Assets (binding):**
   - Primary emblem: `assets/LogoLOLONMEBOL.svg` (served at `public/assets/LogoLOLONMEBOL.svg`)

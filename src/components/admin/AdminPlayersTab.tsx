@@ -391,7 +391,7 @@ export function AdminPlayersTab({
           className="space-y-3 border-t-2 border-editorial-rule pt-4"
         >
           <h2 className="font-display text-xl font-bold tracking-wide text-ink">
-            Alta de Jugador (Vinculación por Email)
+            Alta de jugador (vinculación por email)
           </h2>
           <input
             type="text"
@@ -433,7 +433,7 @@ export function AdminPlayersTab({
 
         <div className="space-y-3 border-t-2 border-editorial-rule pt-4">
           <h2 className="font-display text-xl font-bold tracking-wide text-ink">
-            Otorgar Estrella / Título Oficial
+            Otorgar estrella / título oficial
           </h2>
           <select
             aria-label="Temporada del título"
@@ -485,7 +485,7 @@ export function AdminPlayersTab({
         <div className="mb-3 flex flex-col gap-3 pb-1 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2">
             <h3 className="font-display text-lg font-bold tracking-wide text-ink">
-              Padrón: Roles, Vinculación y Emails ({players.length} jugadores)
+              Padrón: roles, vinculación y emails ({players.length} jugadores)
             </h3>
             <div
               role="group"

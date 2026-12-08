@@ -292,7 +292,7 @@ export function MatchEditModal({
         <div className="pitch-chalk-surface flex items-center justify-between border-b border-pitch-900 px-4 py-3 text-paper">
           <h2 className="font-display flex items-center gap-2 text-xl font-extrabold tracking-wide text-white">
             <Pencil className="h-4 w-4 text-gold-400" />
-            Editar Partido Completo
+            Editar partido completo
           </h2>
           <button
             type="button"
@@ -342,7 +342,7 @@ export function MatchEditModal({
               >
                 <option value="league">Liga</option>
                 <option value="cup">Copa</option>
-                <option value="special_f11">Fecha Especial F11</option>
+                <option value="special_f11">Fecha especial F11</option>
                 <option value="league_tiebreaker">Desempate Liga</option>
                 <option value="lolonmebol">LOLONMEBOL</option>
               </select>
